@@ -934,6 +934,16 @@
       margin-top: 2px;
     }
 
+    .empty-feed-box {
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      grid-column: 1 / -1;
+    }
+
     /* =========================================================
        5. COMPACT FOLD / UNFOLD POST CARDS
        ========================================================= */
@@ -1768,10 +1778,10 @@
 
         <div class="left-dropdown" id="leftDropdown">
           <div class="dropdown-user-card">
-            <div class="dropdown-avatar" id="menuAvatar">AJ</div>
+            <div class="dropdown-avatar" id="menuAvatar">SY</div>
             <div style="min-width:0;">
-              <div id="menuUserName" style="font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Amina Juma</div>
-              <div id="menuUserHandle" style="font-size:0.75rem;color:var(--text-muted);">@aminajuma</div>
+              <div id="menuUserName" style="font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Member</div>
+              <div id="menuUserHandle" style="font-size:0.75rem;color:var(--text-muted);">@member</div>
             </div>
           </div>
 
@@ -1827,7 +1837,7 @@
               <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
             </svg>
             <span class="dock-label" data-i18n="navMessages">Messages</span>
-            <span class="dock-badge" id="msgCountBadge">2</span>
+            <span class="dock-badge" id="msgCountBadge">0</span>
           </button>
 
           <button type="button" class="dock-btn" data-view="alerts" onclick="navigateView('alerts')">
@@ -1939,10 +1949,10 @@
           <polyline points="15 18 9 12 15 6"/>
         </svg>
       </button>
-      <div class="chat-person-avatar" id="chatPartnerAvatar">DK</div>
+      <div class="chat-person-avatar" id="chatPartnerAvatar">SY</div>
       <div class="chat-person-info">
         <div class="chat-person-name-row">
-          <span class="chat-person-name" id="chatPartnerName">Daniel Kimaro</span>
+          <span class="chat-person-name" id="chatPartnerName">Partner</span>
           <span class="chat-entity-tag" id="chatPartnerEntity">Individual</span>
         </div>
         <div class="chat-online-status" id="chatStatusRow">
@@ -2098,7 +2108,7 @@
       </div>
       <form onsubmit="saveProfileChanges(event)">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
-          <div class="dropdown-avatar" id="profileModalAvatar" style="width:62px;height:62px;font-size:1.3rem;">AJ</div>
+          <div class="dropdown-avatar" id="profileModalAvatar" style="width:62px;height:62px;font-size:1.3rem;">SY</div>
           <div style="flex:1;">
             <label class="field-label">Profile Photo</label>
             <input type="file" accept="image/*" class="field-input" onchange="handleProfileAvatarUpload(event)" />
@@ -2191,7 +2201,8 @@
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
-      signOut
+      signOut,
+      onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
     import {
       getFirestore,
@@ -2268,9 +2279,10 @@
       "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80"
     ];
 
-    const INITIAL_POSTS = [
+    // Used ONLY when "Continue with Demo Account" is selected
+    const DEMO_POSTS = [
       {
-        id: "p1",
+        id: "demo_p1",
         authorName: "Daniel Kimaro",
         authorType: "Individual",
         targetType: "Any (Both)",
@@ -2287,13 +2299,11 @@
         liked: false,
         saved: false,
         popular: true,
-        time: "12m ago",
-        comments: [
-          { author: "Neema M.", text: "Great location choice—do you already have the municipal permit?" }
-        ]
+        time: "Demo",
+        comments: []
       },
       {
-        id: "p2",
+        id: "demo_p2",
         authorName: "Savannah Logistics Ltd",
         authorType: "Company",
         targetType: "Individual",
@@ -2310,70 +2320,7 @@
         liked: false,
         saved: false,
         popular: true,
-        time: "34m ago",
-        comments: []
-      },
-      {
-        id: "p3",
-        authorName: "Tariq Hassan",
-        authorType: "Individual",
-        targetType: "Individual",
-        category: "Relationships & Life",
-        title: "Weekend Accountability & Running Partner in Masaki",
-        desc: "Training for my first half-marathon and building healthier daily habits. Looking for a consistent morning running and wellness accountability partner—no money involved, just mutual discipline.",
-        img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80",
-        hasMoney: false,
-        totalMoney: 0,
-        haveMoney: 0,
-        haveText: "6:00 AM route plan & pace tracking",
-        needText: "Committed weekend running partner",
-        likes: 34,
-        liked: false,
-        saved: true,
-        popular: true,
-        time: "1h ago",
-        comments: []
-      },
-      {
-        id: "p4",
-        authorName: "Grace Mwambene",
-        authorType: "Individual",
-        targetType: "Any (Both)",
-        category: "Study & Research",
-        title: "Data Science Capstone — I Have Clean Agricultural Dataset, Need Python ML Partner",
-        desc: "Collected 18 months of regional crop yield records across Morogoro. Looking for someone skilled in Python forecasting models to co-author our final publication.",
-        img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",
-        hasMoney: false,
-        totalMoney: 0,
-        haveMoney: 0,
-        haveText: "18-month verified field dataset",
-        needText: "Python modeling & visualization partner",
-        likes: 22,
-        liked: false,
-        saved: false,
-        popular: false,
-        time: "2h ago",
-        comments: []
-      },
-      {
-        id: "p5",
-        authorName: "Kili Trail Collective",
-        authorType: "Company",
-        targetType: "Any (Both)",
-        category: "Adventures & Travel",
-        title: "4-Day Serengeti & Ngorongoro Overland Split ($600 Have / $300 Seat Open)",
-        desc: "4x4 Land Cruiser and park permits are booked for next Friday. One seat remains open to split the final $300 fuel and camp fee.",
-        img: "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=900&q=80",
-        hasMoney: true,
-        totalMoney: 900,
-        haveMoney: 600,
-        haveText: "$600 paid + 4x4 Cruiser & permits",
-        needText: "$300 co-traveler seat share",
-        likes: 41,
-        liked: false,
-        saved: false,
-        popular: true,
-        time: "3h ago",
+        time: "Demo",
         comments: []
       }
     ];
@@ -2423,26 +2370,15 @@
       }
     };
 
+    function isRealAccount() {
+      return Boolean(state.user && !state.user.isDemo);
+    }
+
     let state = {
       user: JSON.parse(localStorage.getItem("synapse_user") || "null"),
       firebasePosts: [],
-      localPosts: JSON.parse(localStorage.getItem("synapse_posts") || "null") || INITIAL_POSTS,
-      chats: JSON.parse(localStorage.getItem("synapse_chats") || "null") || {
-        "Daniel Kimaro": {
-          partnerName: "Daniel Kimaro",
-          partnerType: "Individual",
-          messages: [
-            { sender: "them", text: "Habari! Happy to share the full $1,000 equipment breakdown anytime.", time: "10:14 AM" }
-          ]
-        },
-        "Savannah Logistics Ltd": {
-          partnerName: "Savannah Logistics Ltd",
-          partnerType: "Company",
-          messages: [
-            { sender: "them", text: "Hello! Tell us a bit about your route operations experience.", time: "Yesterday" }
-          ]
-        }
-      },
+      demoPosts: JSON.parse(localStorage.getItem("synapse_demo_posts") || "null") || DEMO_POSTS,
+      chats: JSON.parse(localStorage.getItem("synapse_chats") || "null") || {},
       lang: localStorage.getItem("synapse_lang") || "en",
       theme: localStorage.getItem("synapse_theme") || "light",
       authMode: "login",
@@ -2460,13 +2396,18 @@
     let typingReplyTimer = null;
     let unsubscribePosts = null;
 
+    // Real account -> ONLY real Firestore posts (no fake/demo posts).
+    // Demo account -> local demo posts.
     function getAllPosts() {
-      return [...state.firebasePosts, ...state.localPosts];
+      if (isRealAccount()) {
+        return state.firebasePosts;
+      }
+      return state.demoPosts;
     }
 
     function persist() {
       localStorage.setItem("synapse_user", JSON.stringify(state.user));
-      localStorage.setItem("synapse_posts", JSON.stringify(state.localPosts));
+      localStorage.setItem("synapse_demo_posts", JSON.stringify(state.demoPosts));
       localStorage.setItem("synapse_chats", JSON.stringify(state.chats));
       localStorage.setItem("synapse_lang", state.lang);
       localStorage.setItem("synapse_theme", state.theme);
@@ -2533,8 +2474,10 @@
     function dismissSplashNow() {
       if (splashAutoTimer) clearTimeout(splashAutoTimer);
       document.getElementById("splashScreen").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("active");
-      document.getElementById("authScreen").classList.add("active");
+      if (!state.user) {
+        document.getElementById("appShell").classList.remove("active");
+        document.getElementById("authScreen").classList.add("active");
+      }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -2543,6 +2486,44 @@
       updateLangButtons();
       renderPresetThumbs();
       splashAutoTimer = setTimeout(dismissSplashNow, 3400);
+
+      onAuthStateChanged(auth, async (fbUser) => {
+        if (fbUser) {
+          let displayName = fbUser.displayName || fbUser.email.split("@")[0];
+          let city = "Dar es Salaam, Tanzania";
+          let bio = "Building practical partnerships on SYNAPSE.";
+          let handle = "@" + fbUser.email.split("@")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+          try {
+            const snap = await getDoc(doc(db, "users", fbUser.uid));
+            if (snap.exists()) {
+              const d = snap.data();
+              if (d.name) displayName = d.name;
+              if (d.city) city = d.city;
+              if (d.bio) bio = d.bio;
+              if (d.handle) handle = d.handle;
+            }
+          } catch (_) {}
+
+          state.user = {
+            uid: fbUser.uid,
+            isDemo: false,
+            name: displayName,
+            handle,
+            email: fbUser.email,
+            city,
+            bio,
+            avatar: state.user && !state.user.isDemo ? (state.user.avatar || "") : "",
+            status: "Active"
+          };
+          persist();
+          if (document.getElementById("splashScreen").classList.contains("hidden")) {
+            enterApp();
+          }
+        } else if (state.user && !state.user.isDemo) {
+          state.user = null;
+          localStorage.removeItem("synapse_user");
+        }
+      });
     });
 
     function triggerSplashAnimation() {
@@ -2650,7 +2631,7 @@
         };
         persist();
         enterApp();
-        showToast("Connected to Firebase (" + state.user.email + ")");
+        showToast("Signed in to real account (" + state.user.email + ")");
       } catch (err) {
         errBox.textContent = friendlyAuthError(err);
         errBox.style.display = "block";
@@ -2664,16 +2645,17 @@
       state.user = {
         uid: "demo_user",
         isDemo: true,
-        name: "Amina Juma",
-        handle: "@aminajuma",
-        email: "amina@synapse.co.tz",
+        name: "Amina Juma (Demo)",
+        handle: "@demouser",
+        email: "demo@synapse.co.tz",
         city: "Kinondoni, Dar es Salaam",
-        bio: "Entrepreneur & collaborative partner seeking high-trust local ventures.",
+        bio: "Exploring SYNAPSE in demo mode.",
         avatar: "",
         status: "Active"
       };
       persist();
       enterApp();
+      showToast("Demo mode active");
     }
 
     function enterApp() {
@@ -2799,6 +2781,10 @@
     function renderPopularRail() {
       const rail = document.getElementById("popularRail");
       const popular = getAllPosts().filter(p => p.popular);
+      if (!popular.length) {
+        rail.innerHTML = `<div class="empty-feed-box" style="width:100%;">No published Synapses yet. Tap <strong>+ Post</strong> to create the first real post.</div>`;
+        return;
+      }
       rail.innerHTML = popular.map(p => `
         <article class="popular-card" onclick="unfoldAndScrollToPost('${p.id}')">
           <img src="${p.img}" alt="${escapeHtml(p.title)}" />
@@ -2844,7 +2830,10 @@
       const t = I18N[state.lang];
 
       if (!list.length) {
-        container.innerHTML = `<div style="padding:28px;text-align:center;color:var(--text-muted);grid-column:1/-1;">No matching posts found.</div>`;
+        const emptyMsg = isRealAccount()
+          ? "No real posts here yet. Tap <strong>+ Post</strong> to publish to Firestore."
+          : "No posts found.";
+        container.innerHTML = `<div class="empty-feed-box">${emptyMsg}</div>`;
         return;
       }
 
@@ -3007,9 +2996,9 @@
           showToast("Delete failed: " + err.message);
         }
       } else {
-        state.localPosts = state.localPosts.filter(p => p.id !== postId);
+        state.demoPosts = state.demoPosts.filter(p => p.id !== postId);
         persist();
-        showToast("Post deleted");
+        showToast("Demo post deleted");
       }
       if (state.expandedPostId === postId) state.expandedPostId = null;
       renderAll();
@@ -3051,9 +3040,7 @@
         state.chats[partnerName] = {
           partnerName,
           partnerType,
-          messages: [
-            { sender: "them", text: "Habari! Thanks for reaching out. How would you like to collaborate?", time: nowTime() }
-          ]
+          messages: []
         };
         persist();
       }
@@ -3145,7 +3132,7 @@
       persist();
       renderChatMessages();
 
-      if (state.user && !state.user.isDemo) {
+      if (isRealAccount()) {
         try {
           await addDoc(collection(db, "messages"), {
             fromUid: state.user.uid,
@@ -3157,10 +3144,11 @@
         } catch (err) {
           console.warn("Message Firestore log warning:", err.message);
         }
+        return;
       }
 
+      // Simulated reply only in Demo Account mode
       if (typingReplyTimer) clearTimeout(typingReplyTimer);
-
       setTimeout(() => {
         if (state.activeChatPartner !== partner) return;
         setPartnerTypingUI(true);
@@ -3188,6 +3176,10 @@
       const listEl = document.getElementById("threadsList");
       const entries = Object.values(state.chats);
       document.getElementById("msgCountBadge").textContent = entries.length;
+      if (!entries.length) {
+        listEl.innerHTML = `<div class="empty-feed-box">No direct conversations yet. Open any post and tap <strong>Start Conversation</strong>.</div>`;
+        return;
+      }
       listEl.innerHTML = entries.map(t => {
         const last = t.messages[t.messages.length - 1];
         const initials = t.partnerName.split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
@@ -3211,24 +3203,22 @@
 
     function renderAlertsList() {
       const el = document.getElementById("alertsList");
+      if (isRealAccount()) {
+        el.innerHTML = `<div class="empty-feed-box">Signed in as <strong>${escapeHtml(state.user.email)}</strong>. New live activity from Firestore will appear here.</div>`;
+        return;
+      }
       el.innerHTML = `
         <div class="thread-card">
           <div style="flex:1;">
-            <strong>Daniel Kimaro</strong> is active and open to discussing the $450 coffee kiosk share.
-            <div style="font-size:0.76rem;color:var(--text-muted);margin-top:3px;">Just now</div>
-          </div>
-        </div>
-        <div class="thread-card">
-          <div style="flex:1;">
-            <strong>Savannah Logistics Ltd</strong> posted a new Company partnership opportunity.
-            <div style="font-size:0.76rem;color:var(--text-muted);margin-top:3px;">34m ago</div>
+            <strong>Demo Mode</strong> — Sample alert shown in demo account only.
+            <div style="font-size:0.76rem;color:var(--text-muted);margin-top:3px;">Demo</div>
           </div>
         </div>
       `;
     }
 
     /* =========================================================
-       CREATE POST MODAL (SAVES TO CLOUD FIRESTORE)
+       CREATE POST MODAL
        ========================================================= */
     function openCreatePostModal() {
       document.getElementById("createPostModal").classList.add("open");
@@ -3324,27 +3314,32 @@
       };
 
       try {
-        await addDoc(collection(db, "posts"), postPayload);
-        closeModal("createPostModal");
-        e.target.reset();
-        state.formImageUrl = PRESET_IMAGES[0];
-        document.getElementById("postImagePreview").src = PRESET_IMAGES[0];
-        showToast("Saved to Firebase Firestore!");
+        if (isRealAccount()) {
+          await addDoc(collection(db, "posts"), postPayload);
+          closeModal("createPostModal");
+          e.target.reset();
+          state.formImageUrl = PRESET_IMAGES[0];
+          document.getElementById("postImagePreview").src = PRESET_IMAGES[0];
+          showToast("Published to Firestore!");
+        } else {
+          state.demoPosts.unshift({
+            id: "demo_" + Date.now(),
+            ...postPayload,
+            liked: true,
+            saved: false,
+            popular: true,
+            time: "Just now"
+          });
+          persist();
+          closeModal("createPostModal");
+          e.target.reset();
+          state.formImageUrl = PRESET_IMAGES[0];
+          document.getElementById("postImagePreview").src = PRESET_IMAGES[0];
+          renderAll();
+          showToast("Published in Demo mode");
+        }
       } catch (err) {
-        console.warn("Firestore write failed, saving locally:", err.message);
-        state.localPosts.unshift({
-          id: "p_" + Date.now(),
-          ...postPayload,
-          liked: true,
-          saved: false,
-          popular: true,
-          time: "Just now"
-        });
-        persist();
-        closeModal("createPostModal");
-        e.target.reset();
-        renderAll();
-        showToast("Firestore rule blocked write—saved locally instead");
+        showToast("Publish failed: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "Publish to SYNAPSE";
@@ -3401,7 +3396,7 @@
       persist();
       syncUserUI();
 
-      if (!state.user.isDemo && state.user.uid) {
+      if (isRealAccount() && state.user.uid) {
         try {
           await setDoc(doc(db, "users", state.user.uid), {
             name: state.user.name,
@@ -3471,10 +3466,10 @@
     }
 
     function clearLocalHistory() {
-      state.localPosts = INITIAL_POSTS;
+      state.demoPosts = DEMO_POSTS;
       persist();
       renderAll();
-      showToast("History reset");
+      showToast("Demo history reset");
     }
 
     function setAccountStatus(status) {
@@ -3488,7 +3483,7 @@
     function deleteAccount() {
       closeModal("settingsModal");
       logoutUser();
-      showToast("Account deleted");
+      showToast("Signed out");
     }
 
     function nowTime() {
@@ -3505,7 +3500,6 @@
       return String(str || "").replace(/'/g, "\\'");
     }
 
-    /* Expose handlers to inline HTML attributes */
     Object.assign(window, {
       dismissSplashNow,
       replayIntroSplash,
