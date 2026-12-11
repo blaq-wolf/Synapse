@@ -1,0 +1,3448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SYNAPSE — Experience new Exposure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F6F4EF;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EDEAE2;
+      --bg-navy: #122130;
+      --bg-navy-deep: #0B1621;
+      --text-primary: #142230;
+      --text-secondary: #4D5E6F;
+      --text-muted: #7C8B99;
+      --border-color: #DED9CE;
+      --teal: #2B929B;
+      --teal-bright: #48B2BA;
+      --teal-soft: rgba(43, 146, 155, 0.12);
+      --gold: #B68F40;
+      --gold-bright: #D8BE83;
+      --gold-soft: rgba(182, 143, 64, 0.14);
+      --danger: #C94040;
+      --success: #248259;
+      --shadow-sm: 0 2px 8px rgba(18, 33, 48, 0.05);
+      --shadow-md: 0 10px 28px rgba(18, 33, 48, 0.08);
+      --shadow-lg: 0 20px 50px rgba(11, 22, 33, 0.18);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    body.dark-theme {
+      --bg-page: #0D1722;
+      --bg-surface: #152332;
+      --bg-subtle: #1D2E40;
+      --bg-navy: #0B141E;
+      --bg-navy-deep: #070E15;
+      --text-primary: #F2EFE9;
+      --text-secondary: #B4C0CC;
+      --text-muted: #7E8E9E;
+      --border-color: #26394D;
+      --teal: #48B2BA;
+      --teal-bright: #67CED6;
+      --teal-soft: rgba(72, 178, 186, 0.15);
+      --gold: #D8BE83;
+      --gold-bright: #E8D29D;
+      --gold-soft: rgba(216, 190, 131, 0.15);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 55px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; border: none; background: none; }
+
+    /* =========================================================
+       1. OPENING SPLASH SCREEN (SMOOTH SEQUENTIAL STROKE TRACE + ECG + PULSE)
+       ========================================================= */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: radial-gradient(circle at 50% 42%, #182735 0%, #0E1822 72%, #091119 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #splashScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      width: min(225px, 60vw);
+      height: min(225px, 60vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 22px 42px rgba(0, 0, 0, 0.5));
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    #splashScreen.is-playing .splash-logo-wrap {
+      animation: badgeEntrance 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 cardiacPulse 3.4s ease-in-out 0.1s infinite;
+    }
+
+    .splash-logo-wrap svg { width: 100%; height: 100%; display: block; }
+    #splashLogoSlot { width: 100%; height: 100%; }
+
+    @keyframes badgeEntrance {
+      0% { opacity: 0; transform: scale(0.86); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes cardiacPulse {
+      0%, 46% { transform: scale(1); filter: drop-shadow(0 24px 40px rgba(0,0,0,0.65)); }
+      54% { transform: scale(1.065); filter: drop-shadow(0 24px 48px rgba(73,184,192,0.35)); }
+      61% { transform: scale(1.01); }
+      68% { transform: scale(1.08); filter: drop-shadow(0 24px 50px rgba(216,188,124,0.38)); }
+      78%, 100% { transform: scale(1); filter: drop-shadow(0 24px 40px rgba(0,0,0,0.65)); }
+    }
+
+    /* Cyan traces rise while the gold arrow traces down, then both reset together. */
+    #splashScreen .trace-cyan-main,
+    #splashScreen .trace-cyan-accent,
+    #splashScreen .trace-cyan-overpass,
+    #splashScreen .trace-gold-main {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+    #splashScreen .trace-cyan-main { animation: traceBottomUp 3.4s infinite cubic-bezier(0.35,0,0.2,1); }
+    #splashScreen .trace-cyan-accent { animation: traceCyanSlot 3.4s infinite cubic-bezier(0.35,0,0.2,1); }
+    #splashScreen .trace-cyan-overpass { animation: traceCyanLock 3.4s infinite cubic-bezier(0.35,0,0.2,1); }
+    #splashScreen .trace-gold-main { animation: traceTopDown 3.4s infinite cubic-bezier(0.35,0,0.2,1); }
+
+    @keyframes traceBottomUp {
+      0%, 6% { stroke-dashoffset: 100; opacity: 0.25; }
+      44% { stroke-dashoffset: 0; opacity: 1; }
+      84% { stroke-dashoffset: 0; opacity: 1; }
+      96%, 100% { stroke-dashoffset: 100; opacity: 0.25; }
+    }
+    @keyframes traceCyanSlot {
+      0%, 10% { stroke-dashoffset: 100; opacity: 0; }
+      30% { stroke-dashoffset: 0; opacity: 1; }
+      84% { stroke-dashoffset: 0; opacity: 1; }
+      96%, 100% { stroke-dashoffset: 100; opacity: 0; }
+    }
+    @keyframes traceCyanLock {
+      0%, 36% { stroke-dashoffset: 100; opacity: 0; }
+      48% { stroke-dashoffset: 0; opacity: 1; }
+      84% { stroke-dashoffset: 0; opacity: 1; }
+      96%, 100% { stroke-dashoffset: 100; opacity: 0; }
+    }
+    @keyframes traceTopDown {
+      0%, 6% { stroke-dashoffset: 100; opacity: 0.25; }
+      46% { stroke-dashoffset: 0; opacity: 1; }
+      84% { stroke-dashoffset: 0; opacity: 1; }
+      96%, 100% { stroke-dashoffset: 100; opacity: 0.25; }
+    }
+
+    .splash-wordmark { opacity: 0; transform: translateY(8px); }
+    #splashScreen.is-playing .splash-wordmark {
+      animation: wordmarkIn 0.6s cubic-bezier(0.22,1,0.36,1) 0.85s forwards;
+    }
+    @keyframes wordmarkIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .ecg-stage {
+      width: min(80vw, 520px);
+      aspect-ratio: 432 / 80;
+      margin-top: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ecg-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ecg-line-bg {
+      fill: none;
+      stroke: rgba(120, 36, 40, 0.55);
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ecg-line-pulse {
+      fill: none;
+      stroke: #FF3B3B;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 7px rgba(255, 59, 59, 0.95));
+      stroke-dasharray: 25 300;
+      stroke-dashoffset: 25;
+      animation: ecgSweep 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    /* Soft trailing glow behind the bright pulse head */
+    .ecg-line-trail {
+      fill: none;
+      stroke: rgba(255, 59, 59, 0.45);
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 18 300;
+      stroke-dashoffset: 43;
+      animation: ecgSweepTrail 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    @keyframes ecgSweep {
+      0% { stroke-dashoffset: 25; }
+      100% { stroke-dashoffset: -100; }
+    }
+
+    @keyframes ecgSweepTrail {
+      0% { stroke-dashoffset: 43; }
+      100% { stroke-dashoffset: -82; }
+    }
+
+    .enter-synapse-btn {
+      margin-top: 30px;
+      min-width: min(50vw, 230px);
+      justify-content: center;
+      padding: 14px 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      color: #F2F5F8;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .enter-synapse-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .enter-synapse-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================================
+       2. SIGN IN / REGISTER SCREEN (MATCHING SCREENSHOT 1796983153614.jpeg)
+       ========================================================= */
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 8000;
+      background: #F4F2ED;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      overflow-y: auto;
+    }
+
+    #authScreen.active {
+      display: flex;
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .auth-emblem {
+      width: 106px;
+      height: 106px;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 10px 22px rgba(14, 24, 34, 0.16));
+    }
+    .auth-emblem svg, .brand-mini-emblem svg { width: 100%; height: 100%; display: block; }
+    .brand-mini-emblem { width: 34px; height: 34px; flex: 0 0 34px; }
+
+    /* Animated Slogan + Gradient Underline Bar */
+    .slogan-stage {
+      margin-bottom: 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .slogan-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .slogan-word {
+      font-family: var(--font-display);
+      font-size: 1.48rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+      animation: sloganReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slogan-word:nth-child(1) {
+      color: #102030;
+      animation-delay: 0.12s;
+    }
+
+    .slogan-word:nth-child(2) {
+      color: #2B8D96;
+      animation-delay: 0.34s;
+    }
+
+    .slogan-word:nth-child(3) {
+      background: linear-gradient(90deg, #4B9798 0%, #9E8B52 55%, #B89342 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation-delay: 0.56s;
+    }
+
+    .slogan-underline {
+      width: 195px;
+      height: 2.5px;
+      margin-top: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent 0%, #3A9BA3 30%, #C5A256 70%, transparent 100%);
+      opacity: 0;
+      transform: scaleX(0.3);
+      animation: lineExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards;
+    }
+
+    @keyframes sloganReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes lineExpand {
+      to {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+
+    .auth-card {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #EAE6DE;
+      border-radius: 26px;
+      padding: 24px 22px 26px;
+      box-shadow: 0 12px 32px rgba(16, 32, 48, 0.06);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #EFECE6;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 22px;
+    }
+
+    .auth-tab {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #5C6B78;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab.active {
+      background: #FFFFFF;
+      color: #102030;
+      box-shadow: 0 2px 6px rgba(16, 32, 48, 0.07);
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #142230;
+      margin-bottom: 7px;
+    }
+
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid #E2DDD3;
+      background: #F4F2ED;
+      color: #142230;
+      font-size: 0.94rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .field-input::placeholder {
+      color: #7D8994;
+    }
+
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--teal-soft);
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .field-input {
+      padding-right: 58px;
+    }
+
+    .pass-toggle {
+      position: absolute;
+      right: 14px;
+      color: #5D6C79;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px;
+    }
+
+    .auth-error {
+      display: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(201, 64, 64, 0.12);
+      color: var(--danger);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 13px;
+      background: #0D1C2B;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-demo {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1px solid #E4D6B7;
+      background: #FBF6EC;
+      color: #9C7A33;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: background 0.2s ease;
+    }
+
+    .btn-demo:hover {
+      background: #F5ECDA;
+    }
+
+    /* =========================================================
+       3. MAIN APP SHELL & BALANCED TOP NAVIGATION BAR
+       ========================================================= */
+    #appShell {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    #appShell.active {
+      display: flex;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      height: 62px;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .dots-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      transition: background 0.2s ease;
+    }
+
+    .dots-btn:hover { background: var(--teal-soft); color: var(--teal); }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .brand-mini-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 480px) {
+      .brand-mini-name { display: none; }
+    }
+
+    /* Top-Left Dropdown Menu */
+    .left-dropdown {
+      position: absolute;
+      top: 48px;
+      left: 0;
+      width: 248px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 650;
+    }
+
+    .left-dropdown.open {
+      display: flex;
+    }
+
+    .dropdown-user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      margin-bottom: 6px;
+    }
+
+    .dropdown-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #142638;
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .dropdown-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .dropdown-item.danger {
+      color: var(--danger);
+    }
+
+    /* Top-Center Unified Sliding Icon Dock */
+    .topbar-center {
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .nav-dock {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 14px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scroll-behavior: smooth;
+    }
+
+    .nav-dock::-webkit-scrollbar { display: none; }
+
+    .dock-btn {
+      flex: 0 0 auto;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .dock-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dock-btn.create-accent {
+      background: #142638;
+      color: #FFFFFF;
+    }
+
+    body.dark-theme .dock-btn.create-accent {
+      background: var(--teal);
+      color: #08131D;
+    }
+
+    .dock-badge {
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--gold);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 720px) {
+      .dock-label { display: none; }
+      .dock-btn { padding: 0 11px; }
+    }
+
+    /* Top-Right Compact Search Icon Button */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-icon-btn.active {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    /* Slide-Down Search Drawer */
+    .search-drawer {
+      display: none;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-drawer.open {
+      display: block;
+    }
+
+    .search-drawer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0 12px;
+    }
+
+    .search-input-row input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 4px;
+      font-size: 0.94rem;
+    }
+
+    .search-input-row input:focus { outline: none; }
+
+    .entity-filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-chip {
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .pill-chip.active {
+      background: #142638;
+      color: #FFFFFF;
+      border-color: #142638;
+    }
+
+    body.dark-theme .pill-chip.active {
+      background: var(--teal);
+      color: #08131D;
+      border-color: var(--teal);
+    }
+
+    /* =========================================================
+       4. MAIN WORKSPACE SECTIONS
+       ========================================================= */
+    .workspace {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 84px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-new-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: dotBlink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes dotBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    /* Horizontal Popular Posts Slider */
+    .popular-rail {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+    }
+
+    .popular-rail::-webkit-scrollbar { display: none; }
+
+    .popular-card {
+      flex: 0 0 270px;
+      height: 175px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      scroll-snap-align: start;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .popular-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .popular-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10, 19, 29, 0.92) 0%, rgba(10, 19, 29, 0.25) 60%, transparent 100%);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #FFFFFF;
+    }
+
+    .popular-tag {
+      align-self: flex-start;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .popular-title {
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Photographic Categories Grid */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .cat-card {
+      height: 108px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease;
+    }
+
+    .cat-card:hover { transform: translateY(-2px); }
+
+    .cat-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cat-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(11, 22, 33, 0.88) 10%, rgba(11, 22, 33, 0.28) 100%);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #FFFFFF;
+    }
+
+    .cat-card-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.88rem;
+      line-height: 1.2;
+    }
+
+    .cat-card-count {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       5. COMPACT FOLD / UNFOLD POST CARDS
+       ========================================================= */
+    .posts-feed {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .post-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-card.unfolded {
+      grid-column: 1 / -1;
+      border-color: var(--teal);
+      box-shadow: var(--shadow-md);
+    }
+
+    .post-media {
+      position: relative;
+      width: 100%;
+      height: 196px;
+      cursor: pointer;
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+
+    .post-card.unfolded .post-media {
+      height: 260px;
+    }
+
+    .post-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .post-card:hover .post-media img {
+      transform: scale(1.02);
+    }
+
+    .post-media-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .entity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(14, 26, 38, 0.84);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .money-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(182, 143, 64, 0.92);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* Like Button at Bottom-Right Corner of Picture */
+    .photo-like-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: rgba(15, 28, 41, 0.86);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .photo-like-btn:active { transform: scale(0.92); }
+
+    .photo-like-btn.liked {
+      background: #D95338;
+      border-color: #FF8B73;
+    }
+
+    /* Compact Summary Strip */
+    .post-compact-bar {
+      padding: 13px 15px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .post-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .post-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .fold-indicator {
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--teal);
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--teal-soft);
+    }
+
+    .post-mini-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Unfolded Full Details Panel */
+    .post-expanded-body {
+      display: none;
+      padding: 0 15px 16px;
+      border-top: 1px solid var(--border-color);
+      margin-top: 2px;
+      padding-top: 14px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .post-card.unfolded .post-expanded-body {
+      display: flex;
+    }
+
+    .post-desc {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .halves-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .half-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .half-box.have {
+      background: var(--teal-soft);
+      border-color: rgba(43, 146, 155, 0.3);
+    }
+
+    .half-box.need {
+      background: var(--gold-soft);
+      border-color: rgba(182, 143, 64, 0.32);
+    }
+
+    .half-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .half-box.have .half-label { color: var(--teal); }
+    .half-box.need .half-label { color: var(--gold); }
+
+    .half-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .money-bar-wrap {
+      background: var(--bg-subtle);
+      padding: 11px 14px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .money-numbers {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--border-color);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      border-radius: 99px;
+    }
+
+    .post-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-chat-start {
+      padding: 10px 16px;
+      border-radius: 11px;
+      background: #142638;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    body.dark-theme .btn-chat-start {
+      background: var(--teal);
+      color: #08131D;
+    }
+
+    .btn-secondary-sm {
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-danger-sm {
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(201, 64, 64, 0.35);
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    /* Comments Section Inside Unfolded Post */
+    .comments-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comments-heading {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .comment-item {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+    }
+
+    .comment-meta {
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: var(--teal);
+      margin-bottom: 2px;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .comment-form input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      font-size: 0.86rem;
+    }
+
+    /* =========================================================
+       6. PURE FULL-SCREEN MESSENGER DIRECT CHAT ROOM
+       + WHATSAPP-STYLE MOVING TYPING DOTS ("typing...")
+       ========================================================= */
+    #chatRoomScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: var(--bg-page);
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    #chatRoomScreen.open {
+      display: flex;
+    }
+
+    .chat-header {
+      flex-shrink: 0;
+      height: 64px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .chat-person-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #142638;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-person-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-person-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .chat-person-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-entity-tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .chat-online-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--success);
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .chat-online-status.is-typing {
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .chat-messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-bubble {
+      max-width: 78%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+
+    .msg-bubble.incoming {
+      align-self: flex-start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-bubble.outgoing {
+      align-self: flex-end;
+      background: #142638;
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+
+    body.dark-theme .msg-bubble.outgoing {
+      background: var(--teal);
+      color: #08131D;
+    }
+
+    .msg-time {
+      display: block;
+      font-size: 0.68rem;
+      opacity: 0.68;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    /* WhatsApp-style Moving Typing Dots Bubble */
+    .typing-bubble {
+      align-self: flex-start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      padding: 12px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .typing-dot {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: whatsappBounce 1.3s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes whatsappBounce {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.45;
+      }
+      30% {
+        transform: translateY(-5px);
+        opacity: 1;
+        background: var(--teal);
+      }
+    }
+
+    .chat-quick-bar {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: var(--bg-page);
+    }
+
+    .chat-quick-bar::-webkit-scrollbar { display: none; }
+
+    .quick-reply-pill {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .chat-composer {
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-composer input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      font-size: 0.94rem;
+    }
+
+    .chat-composer input:focus { outline: none; border-color: var(--teal); }
+
+    .chat-send-btn {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 99px;
+      background: #142638;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    body.dark-theme .chat-send-btn {
+      background: var(--teal);
+      color: #08131D;
+    }
+
+    /* =========================================================
+       7. MODALS (CREATE POST, MY PROFILE, SETTINGS, CATEGORY ROOM)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: rgba(9, 18, 27, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .seg-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .seg-btn.active {
+      background: #142638;
+      color: #FFFFFF;
+      border-color: #142638;
+    }
+
+    body.dark-theme .seg-btn.active {
+      background: var(--teal);
+      color: #08131D;
+      border-color: var(--teal);
+    }
+
+    .money-toggle-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      margin-bottom: 12px;
+    }
+
+    .switch-track {
+      width: 48px;
+      height: 26px;
+      border-radius: 99px;
+      background: var(--border-color);
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-track.on {
+      background: var(--teal);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.2s ease;
+    }
+
+    .switch-track.on .switch-thumb {
+      transform: translateX(22px);
+    }
+
+    .photo-preview-box {
+      width: 100%;
+      height: 150px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      margin-top: 8px;
+      background: var(--bg-subtle);
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preset-thumbs {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      overflow-x: auto;
+    }
+
+    .preset-thumb {
+      width: 58px;
+      height: 44px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .preset-thumb.selected { border-color: var(--teal); }
+    .preset-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .thread-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .thread-card:hover { border-color: var(--teal); }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 9500;
+      background: #142638;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       1. OPENING LOGO ANIMATION (MATCHING SCREENSHOT 40312.jpg)
+       ========================================================= -->
+  <div id="splashScreen" class="is-playing">
+    <div class="splash-logo-wrap">
+      <div id="splashLogoSlot" aria-label="SYNAPSE animated logo"></div>
+    </div>
+
+    <!-- Red Zig-Zag ECG Line Passing Below (normalized pathLength="100") -->
+    <div class="ecg-stage">
+      <svg class="ecg-svg" viewBox="0 0 432 80" preserveAspectRatio="xMidYMid meet" style="overflow:visible">
+        <path class="ecg-line-bg" d="M 0 50 L 86 50 L 105 50 L 121 39 L 135 50 L 156 50 L 168 68 L 184 14 L 195 54 L 200 79 L 214 40 L 226 50 L 280 50 L 296 35 L 310 50 L 432 50" />
+        <path class="ecg-line-trail" pathLength="100" d="M 0 50 L 86 50 L 105 50 L 121 39 L 135 50 L 156 50 L 168 68 L 184 14 L 195 54 L 200 79 L 214 40 L 226 50 L 280 50 L 296 35 L 310 50 L 432 50" />
+        <path class="ecg-line-pulse" pathLength="100" d="M 0 50 L 86 50 L 105 50 L 121 39 L 135 50 L 156 50 L 168 68 L 184 14 L 195 54 L 200 79 L 214 40 L 226 50 L 280 50 L 296 35 L 310 50 L 432 50" />
+      </svg>
+    </div>
+
+    <button type="button" class="enter-synapse-btn" onclick="dismissSplashNow()">Enter SYNAPSE →</button>
+  </div>
+
+  <!-- =========================================================
+       2. SIGN IN / REGISTER SCREEN (MATCHING SCREENSHOT 1796983153614.jpeg)
+       ========================================================= -->
+  <div id="authScreen">
+    <div class="auth-container">
+      <div class="auth-emblem" id="authLogoSlot" aria-label="SYNAPSE logo"></div>
+
+      <!-- Kinetic Animated Slogan + Gradient Underline -->
+      <div class="slogan-stage" aria-label="Experience new Exposure">
+        <div class="slogan-line">
+          <span class="slogan-word">Experience</span>
+          <span class="slogan-word">new</span>
+          <span class="slogan-word">Exposure</span>
+        </div>
+        <div class="slogan-underline"></div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabLoginBtn" onclick="switchAuthMode('login')">Sign In</button>
+          <button type="button" class="auth-tab" id="tabRegisterBtn" onclick="switchAuthMode('register')">Register</button>
+        </div>
+
+        <div id="authError" class="auth-error"></div>
+
+        <form id="authForm" onsubmit="handleAuthSubmit(event)">
+          <div class="field-group" id="registerNameGroup" style="display:none;">
+            <label class="field-label">Full Name or Company Name</label>
+            <input type="text" id="authName" class="field-input" placeholder="e.g. Amina Juma / Kilimanjaro Roasters" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Email Address</label>
+            <input type="email" id="authEmail" class="field-input" required placeholder="name@example.com" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="authPassword" class="field-input" required minlength="6" placeholder="At least 6 characters" />
+              <button type="button" class="pass-toggle" id="passToggleText" onclick="togglePassVisibility()">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
+        </form>
+
+        <button type="button" class="btn-demo" onclick="enterDemoAccount()">Continue with Demo Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       3. AUTHENTICATED WORKSPACE
+       ========================================================= -->
+  <div id="appShell">
+    <header class="topbar">
+      <!-- Top-Left: Three Dots Menu + Brand Mark -->
+      <div class="topbar-left">
+        <button type="button" class="dots-btn" id="threeDotsBtn" onclick="toggleLeftMenu(event)" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/>
+          </svg>
+        </button>
+
+        <div class="brand-mini" onclick="navigateView('home')">
+          <div id="topbarLogoSlot" class="brand-mini-emblem" aria-label="SYNAPSE logo"></div>
+          <span class="brand-mini-name">SYNAPSE</span>
+        </div>
+
+        <!-- Three-Dots Dropdown -->
+        <div class="left-dropdown" id="leftDropdown">
+          <div class="dropdown-user-card">
+            <div class="dropdown-avatar" id="menuAvatar">AJ</div>
+            <div style="min-width:0;">
+              <div id="menuUserName" style="font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Amina Juma</div>
+              <div id="menuUserHandle" style="font-size:0.75rem;color:var(--text-muted);">@aminajuma</div>
+            </div>
+          </div>
+
+          <button type="button" class="dropdown-item" onclick="openProfileModal()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span data-i18n="myProfile">My Profile</span>
+          </button>
+
+          <button type="button" class="dropdown-item" onclick="openSettingsModal()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span data-i18n="settings">Settings</span>
+          </button>
+
+          <button type="button" class="dropdown-item" onclick="replayIntroSplash()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span data-i18n="replayLogo">Replay Intro</span>
+          </button>
+
+          <button type="button" class="dropdown-item danger" onclick="logoutUser()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span data-i18n="logout">Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Top-Center Unified Sliding Icon Dock -->
+      <div class="topbar-center">
+        <nav class="nav-dock" id="navDock" aria-label="Main Navigation">
+          <button type="button" class="dock-btn active" data-view="home" onclick="navigateView('home')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+            </svg>
+            <span class="dock-label" data-i18n="navHome">Home</span>
+          </button>
+
+          <button type="button" class="dock-btn" data-view="categories" onclick="navigateView('categories')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span class="dock-label" data-i18n="navCategories">Categories</span>
+          </button>
+
+          <button type="button" class="dock-btn" data-view="messages" onclick="navigateView('messages')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span class="dock-label" data-i18n="navMessages">Messages</span>
+            <span class="dock-badge" id="msgCountBadge">2</span>
+          </button>
+
+          <button type="button" class="dock-btn" data-view="alerts" onclick="navigateView('alerts')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="dock-label" data-i18n="navAlerts">Alerts</span>
+          </button>
+
+          <button type="button" class="dock-btn" data-view="saved" onclick="navigateView('saved')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="dock-label" data-i18n="navSaved">Saved</span>
+          </button>
+
+          <button type="button" class="dock-btn create-accent" onclick="openCreatePostModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span class="dock-label" data-i18n="navPost">Post</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Top-Right Compact Search Icon -->
+      <div class="topbar-right">
+        <button type="button" class="search-icon-btn" id="searchToggleBtn" onclick="toggleSearchDrawer()" aria-label="Search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.35" y2="16.35"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Slide-Down Search Drawer -->
+    <div class="search-drawer" id="searchDrawer">
+      <div class="search-drawer-inner">
+        <div class="search-input-row">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.35" y2="16.35"/>
+          </svg>
+          <input type="text" id="globalSearchInput" oninput="applyFilters()" placeholder="Search ideas, partners, cities, or shares..." />
+          <button type="button" onclick="clearSearch()" style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">Clear</button>
+        </div>
+        <div class="entity-filter-row">
+          <button type="button" class="pill-chip active" data-entity="all" onclick="setEntityFilter('all', this)">All Entities</button>
+          <button type="button" class="pill-chip" data-entity="Individual" onclick="setEntityFilter('Individual', this)">Individual</button>
+          <button type="button" class="pill-chip" data-entity="Company" onclick="setEntityFilter('Company', this)">Company</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="workspace">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view-section active">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="popularTitle">Popular Co-Fulfillments</h2>
+        </div>
+        <div class="popular-rail" id="popularRail"></div>
+
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="categoriesTitle">Explore Categories</h2>
+          <button type="button" onclick="navigateView('categories')" style="font-size:0.82rem;font-weight:700;color:var(--teal);">View All</button>
+        </div>
+        <div class="categories-grid" id="homeCategoriesGrid"></div>
+
+        <div class="section-header">
+          <h2 class="section-title">
+            <span data-i18n="newPostsTitle">New Posts</span>
+            <span class="live-new-badge"><span class="pulse-dot"></span> LIVE</span>
+          </h2>
+        </div>
+        <div class="posts-feed" id="homePostsFeed"></div>
+      </section>
+
+      <!-- CATEGORIES VIEW -->
+      <section id="view-categories" class="view-section">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="categoriesTitle">Categories</h2>
+        </div>
+        <div class="categories-grid" id="fullCategoriesGrid"></div>
+      </section>
+
+      <!-- MESSAGES VIEW -->
+      <section id="view-messages" class="view-section">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="navMessages">Direct Conversations</h2>
+        </div>
+        <div class="thread-list" id="threadsList"></div>
+      </section>
+
+      <!-- ALERTS VIEW -->
+      <section id="view-alerts" class="view-section">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="navAlerts">Activity & Alerts</h2>
+        </div>
+        <div class="thread-list" id="alertsList"></div>
+      </section>
+
+      <!-- SAVED VIEW -->
+      <section id="view-saved" class="view-section">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="navSaved">Saved Synapses</h2>
+        </div>
+        <div class="posts-feed" id="savedPostsFeed"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       4. PURE FULL-SCREEN MESSENGER DIRECT CHAT ROOM
+       (PERSON HEADER + MESSAGES + WHATSAPP MOVING TYPING DOTS + INPUT)
+       ========================================================= -->
+  <div id="chatRoomScreen">
+    <div class="chat-header">
+      <button type="button" class="chat-back-btn" onclick="closeChatRoom()" aria-label="Back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <div class="chat-person-avatar" id="chatPartnerAvatar">DK</div>
+      <div class="chat-person-info">
+        <div class="chat-person-name-row">
+          <span class="chat-person-name" id="chatPartnerName">Daniel Kimaro</span>
+          <span class="chat-entity-tag" id="chatPartnerEntity">Individual</span>
+        </div>
+        <div class="chat-online-status" id="chatStatusRow">
+          <span class="online-dot" id="chatOnlineDot"></span>
+          <span id="chatStatusText">Online</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-messages-area" id="chatMessagesArea"></div>
+
+    <div class="chat-quick-bar">
+      <button type="button" class="quick-reply-pill" onclick="sendQuickChat('Hello! I would love to partner on this.')">Hello! I would love to partner on this.</button>
+      <button type="button" class="quick-reply-pill" onclick="sendQuickChat('Can we discuss the exact split and timeline?')">Can we discuss the split & timeline?</button>
+      <button type="button" class="quick-reply-pill" onclick="sendQuickChat('When are you available for a quick call or meetup?')">When are you available?</button>
+    </div>
+
+    <form class="chat-composer" onsubmit="handleSendChat(event)">
+      <input type="text" id="chatInput" oninput="handleUserTypingInput()" placeholder="Write a message..." autocomplete="off" />
+      <button type="submit" class="chat-send-btn">
+        <span>Send</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       5. CREATE POST MODAL (INDIVIDUAL/COMPANY + MONEY SHARE ON/OFF)
+       ========================================================= -->
+  <div class="modal-backdrop" id="createPostModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 class="modal-title" data-i18n="createModalTitle">Publish a New Synapse</h3>
+        <button type="button" class="modal-close" onclick="closeModal('createPostModal')">✕</button>
+      </div>
+
+      <form onsubmit="handleCreatePost(event)">
+        <div class="field-group">
+          <label class="field-label">Posting As</label>
+          <div class="seg-grid-2">
+            <button type="button" class="seg-btn active" id="authorTypeInd" onclick="setFormAuthorType('Individual')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+              Individual
+            </button>
+            <button type="button" class="seg-btn" id="authorTypeComp" onclick="setFormAuthorType('Company')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h2v2H9zm4 0h2v2h-2zm-4 4h2v2H9zm4 0h2v2h-2z"/></svg>
+              Company
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Looking to Partner With</label>
+          <div class="seg-grid-3">
+            <button type="button" class="seg-btn" id="targetInd" onclick="setFormTargetType('Individual')">Individual</button>
+            <button type="button" class="seg-btn" id="targetComp" onclick="setFormTargetType('Company')">Company</button>
+            <button type="button" class="seg-btn active" id="targetAny" onclick="setFormTargetType('Any (Both)')">Any (Both)</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Category</label>
+          <select id="postCategory" class="field-select">
+            <option value="Business & Ventures">Business & Ventures</option>
+            <option value="Study & Research">Study & Research</option>
+            <option value="Relationships & Life">Relationships & Life</option>
+            <option value="Adventures & Travel">Adventures & Travel</option>
+            <option value="Creative & Tech">Creative & Tech</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Title of Idea or Issue</label>
+          <input type="text" id="postTitle" class="field-input" required placeholder="e.g. $1,000 Specialty Coffee Kiosk — Need $450 Partner" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Descriptive Picture *</label>
+          <input type="file" id="postImageFile" accept="image/*" class="field-input" onchange="handlePostImageUpload(event)" />
+          <div class="preset-thumbs" id="presetThumbs"></div>
+          <div class="photo-preview-box">
+            <img id="postImagePreview" src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80" alt="Preview" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Brief Explanation</label>
+          <textarea id="postDesc" class="field-textarea" rows="3" required placeholder="Explain where you have reached and how a partner completes it..."></textarea>
+        </div>
+
+        <!-- Money Share ON / OFF Switch Above Shares -->
+        <div class="money-toggle-box">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.1">
+              <circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 0 1 0 12"/>
+            </svg>
+            <div>
+              <div style="font-weight:800;font-size:0.88rem;">Money Share</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);" id="moneyToggleHint">ON — Include financial amounts</div>
+            </div>
+          </div>
+          <button type="button" class="switch-track on" id="moneySwitchBtn" onclick="toggleMoneyShare()">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <div id="moneyFieldsGroup" class="seg-grid-2" style="margin-bottom:14px;">
+          <div>
+            <label class="field-label">Total Needed ($)</label>
+            <input type="number" id="postTotalMoney" class="field-input" value="1000" min="1" />
+          </div>
+          <div>
+            <label class="field-label">Amount I Have ($)</label>
+            <input type="number" id="postHaveMoney" class="field-input" value="550" min="0" />
+          </div>
+        </div>
+
+        <div class="seg-grid-2" style="margin-bottom:16px;">
+          <div>
+            <label class="field-label">What I Have Ready</label>
+            <input type="text" id="postHaveText" class="field-input" required placeholder="e.g. $550 + Location permit" />
+          </div>
+          <div>
+            <label class="field-label">What I Need From Partner</label>
+            <input type="text" id="postNeedText" class="field-input" required placeholder="e.g. $450 partner (45% share)" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Publish to SYNAPSE</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       6. CATEGORY ROOM MODAL
+       ========================================================= -->
+  <div class="modal-backdrop" id="categoryRoomModal">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="modal-top">
+        <h3 class="modal-title" id="catRoomTitle">Category Room</h3>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-chat-start" onclick="openCreatePostInCategory()">+ Post Here</button>
+          <button type="button" class="modal-close" onclick="closeModal('categoryRoomModal')">✕</button>
+        </div>
+      </div>
+      <div class="posts-feed" id="categoryRoomFeed"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       7. MY PROFILE MODAL
+       ========================================================= -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 class="modal-title" data-i18n="myProfile">My Profile</h3>
+        <button type="button" class="modal-close" onclick="closeModal('profileModal')">✕</button>
+      </div>
+      <form onsubmit="saveProfileChanges(event)">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <div class="dropdown-avatar" id="profileModalAvatar" style="width:62px;height:62px;font-size:1.3rem;">AJ</div>
+          <div style="flex:1;">
+            <label class="field-label">Profile Photo</label>
+            <input type="file" accept="image/*" class="field-input" onchange="handleProfileAvatarUpload(event)" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Full Name / Entity Name</label>
+          <input type="text" id="profNameInput" class="field-input" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Username</label>
+          <input type="text" id="profHandleInput" class="field-input" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">City & Country</label>
+          <input type="text" id="profCityInput" class="field-input" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Bio & What You Bring to Partnerships</label>
+          <textarea id="profBioInput" class="field-textarea" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8. SETTINGS MODAL (LANG EN/SW, THEME LIGHT/DARK, HELP, DATA, ACCOUNT)
+       ========================================================= -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 class="modal-title" data-i18n="settings">Settings</h3>
+        <button type="button" class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Language / Lugha</label>
+        <div class="seg-grid-2">
+          <button type="button" class="seg-btn active" id="langEnBtn" onclick="setLanguage('en')">English (ENG)</button>
+          <button type="button" class="seg-btn" id="langSwBtn" onclick="setLanguage('sw')">Kiswahili (SW)</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Appearance Theme</label>
+        <div class="seg-grid-2">
+          <button type="button" class="seg-btn active" id="themeLightBtn" onclick="setTheme('light')">Light Mode</button>
+          <button type="button" class="seg-btn" id="themeDarkBtn" onclick="setTheme('dark')">Dark Mode</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Help & Feedback</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="feedbackInput" class="field-input" placeholder="Send feedback to the SYNAPSE team..." />
+          <button type="button" class="btn-chat-start" onclick="sendFeedback()">Send</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Data & History</label>
+        <div class="seg-grid-2">
+          <button type="button" class="btn-secondary-sm" onclick="exportUserData()">Export My Data</button>
+          <button type="button" class="btn-secondary-sm" onclick="clearLocalHistory()">Reset Demo History</button>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-color);">
+        <label class="field-label">Account Status & Lifecycle</label>
+        <div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:10px;">
+          Status: <strong id="accountStatusLabel" style="color:var(--success);">Active</strong>
+        </div>
+        <div class="seg-grid-3">
+          <button type="button" class="btn-secondary-sm" onclick="setAccountStatus('Active')">Activate</button>
+          <button type="button" class="btn-secondary-sm" onclick="setAccountStatus('Deactivated')">Deactivate</button>
+          <button type="button" class="btn-danger-sm" style="margin-left:0;" onclick="deleteAccount()">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <!-- =========================================================
+       9. APPLICATION LOGIC
+       ========================================================= -->
+  <script>
+    /* Shared official SYNAPSE emblem. Splash uses animated stroke tracing;
+       auth and navigation use the same geometry as a still mark. */
+    function createSynapseLogo(size, showText, animated) {
+      const uid = "syn" + Math.random().toString(36).slice(2, 9);
+      const cMain = animated ? 'class="trace-cyan-main" pathLength="100"' : "";
+      const cAcc = animated ? 'class="trace-cyan-accent" pathLength="100"' : "";
+      const cLock = animated ? 'class="trace-cyan-overpass" pathLength="100"' : "";
+      const gMain = animated ? 'class="trace-gold-main" pathLength="100"' : "";
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SYNAPSE Logo">
+          <defs>
+            <linearGradient id="${uid}_bg" x1="24" y1="20" x2="216" y2="220" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#172838"/><stop offset="55%" stop-color="#0F1C29"/><stop offset="100%" stop-color="#0A131C"/></linearGradient>
+            <linearGradient id="${uid}_rim" x1="16" y1="224" x2="224" y2="16" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#358C96"/><stop offset="38%" stop-color="#76DCE3"/><stop offset="68%" stop-color="#CBB072"/><stop offset="100%" stop-color="#F2E2BA"/></linearGradient>
+            <linearGradient id="${uid}_cyan" x1="48" y1="158" x2="132" y2="66" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#23666E"/><stop offset="42%" stop-color="#49B8C0"/><stop offset="75%" stop-color="#8CE8EE"/><stop offset="100%" stop-color="#358E96"/></linearGradient>
+            <linearGradient id="${uid}_gold" x1="102" y1="138" x2="170" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#9E8040"/><stop offset="45%" stop-color="#D8BC7C"/><stop offset="78%" stop-color="#F7E9C6"/><stop offset="100%" stop-color="#B89954"/></linearGradient>
+          </defs>
+          <rect x="8" y="8" width="224" height="224" rx="52" fill="url(#${uid}_bg)" stroke="url(#${uid}_rim)" stroke-width="6.5"/>
+          <rect x="16" y="16" width="208" height="208" rx="44" stroke="#081018" stroke-width="3"/>
+          <g transform="${showText ? "translate(0, -14)" : "translate(0, 6) scale(1.14)"}">
+            <path ${cMain} d="M53 166 C59 172 68 172 74 166 L93 147 C96 144 100 142 104 143 C116 147 130 144 138 134 C147 123 148 107 141 94 C135 83 125 78 123 77 C110 68 92 70 82 81 C73 91 72 105 76 116 C77 119 75 123 72 126 L53 145 C47 151 47 160 53 166" stroke="url(#${uid}_cyan)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path ${cAcc} d="M64 136 L81 153" stroke="url(#${uid}_cyan)" stroke-width="7.5" stroke-linecap="round"/>
+            <path ${gMain} d="M128 52 L168 41 C171.5 40.6 174.4 43.5 174 47 L163 87 L152 76 L141 87 C133 95 134 106 142 113 L154 124 C165 134 165 150 154 160 C143 169 127 168 118 157 M139 63 L118 84 C107 95 105 110 113 121" stroke="url(#${uid}_gold)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path ${cLock} d="M123 142 C130 140 135 137 139 132 C146 123 147 109 141 96" stroke="url(#${uid}_cyan)" stroke-width="10.5" stroke-linecap="round"/>
+          </g>
+          ${showText ? `<text class="${animated ? "splash-wordmark" : ""}" x="120" y="206" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans',sans-serif" font-weight="800" font-size="33" letter-spacing="2.8">SYNAPSE</text>` : ""}
+        </svg>`;
+    }
+    document.getElementById("splashLogoSlot").innerHTML = createSynapseLogo(225, true, true);
+    document.getElementById("authLogoSlot").innerHTML = createSynapseLogo(106, true, false);
+    document.getElementById("topbarLogoSlot").innerHTML = createSynapseLogo(34, false, false);
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDUSNqUWi4ncGHJpwgQx9Ayi-xYZWuKITQ",
+      authDomain: "synapse-v001.firebaseapp.com",
+      projectId: "synapse-v001",
+      storageBucket: "synapse-v001.firebasestorage.app",
+      messagingSenderId: "1047691559190",
+      appId: "1:1047691559190:web:125ee09a4b8abf18665037",
+      measurementId: "G-YGGNPBF7WN"
+    };
+
+    const CATEGORIES = [
+      {
+        name: "Business & Ventures",
+        img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        name: "Study & Research",
+        img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        name: "Relationships & Life",
+        img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        name: "Adventures & Travel",
+        img: "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        name: "Creative & Tech",
+        img: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    const PRESET_IMAGES = [
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80"
+    ];
+
+    const INITIAL_POSTS = [
+      {
+        id: "p1",
+        authorName: "Daniel Kimaro",
+        authorType: "Individual",
+        targetType: "Any (Both)",
+        category: "Business & Ventures",
+        title: "$1,000 Specialty Coffee Kiosk — Have $550, Need $450 Partner",
+        desc: "I secured a prime morning commuter spot in Kinondoni and purchased the commercial grinder. I have $550 in my account toward the $1,000 launch budget and need a $450 co-owner for a transparent 55/45 profit split.",
+        img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+        hasMoney: true,
+        totalMoney: 1000,
+        haveMoney: 550,
+        haveText: "$550 cash + Kiosk spot & grinder",
+        needText: "$450 partner (45% equity share)",
+        likes: 28,
+        liked: false,
+        saved: false,
+        popular: true,
+        time: "12m ago",
+        comments: [
+          { author: "Neema M.", text: "Great location choice—do you already have the municipal permit?" }
+        ]
+      },
+      {
+        id: "p2",
+        authorName: "Savannah Logistics Ltd",
+        authorType: "Company",
+        targetType: "Individual",
+        category: "Business & Ventures",
+        title: "Cold-Chain Delivery Van — Company Has Vehicle, Needs Licensed Driver Partner",
+        desc: "We own an insured refrigerated van serving Dar es Salaam supermarkets and need an experienced route-operations partner to manage daily dispatch and revenue share.",
+        img: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80",
+        hasMoney: false,
+        totalMoney: 0,
+        haveMoney: 0,
+        haveText: "Insured refrigerated van + fuel float",
+        needText: "Operations & route partner",
+        likes: 19,
+        liked: false,
+        saved: false,
+        popular: true,
+        time: "34m ago",
+        comments: []
+      },
+      {
+        id: "p3",
+        authorName: "Tariq Hassan",
+        authorType: "Individual",
+        targetType: "Individual",
+        category: "Relationships & Life",
+        title: "Weekend Accountability & Running Partner in Masaki",
+        desc: "Training for my first half-marathon and building healthier daily habits. Looking for a consistent morning running and wellness accountability partner—no money involved, just mutual discipline.",
+        img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80",
+        hasMoney: false,
+        totalMoney: 0,
+        haveMoney: 0,
+        haveText: "6:00 AM route plan & pace tracking",
+        needText: "Committed weekend running partner",
+        likes: 34,
+        liked: false,
+        saved: true,
+        popular: true,
+        time: "1h ago",
+        comments: []
+      },
+      {
+        id: "p4",
+        authorName: "Grace Mwambene",
+        authorType: "Individual",
+        targetType: "Any (Both)",
+        category: "Study & Research",
+        title: "Data Science Capstone — I Have Clean Agricultural Dataset, Need Python ML Partner",
+        desc: "Collected 18 months of regional crop yield records across Morogoro. Looking for someone skilled in Python forecasting models to co-author our final publication.",
+        img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",
+        hasMoney: false,
+        totalMoney: 0,
+        haveMoney: 0,
+        haveText: "18-month verified field dataset",
+        needText: "Python modeling & visualization partner",
+        likes: 22,
+        liked: false,
+        saved: false,
+        popular: false,
+        time: "2h ago",
+        comments: []
+      },
+      {
+        id: "p5",
+        authorName: "Kili Trail Collective",
+        authorType: "Company",
+        targetType: "Any (Both)",
+        category: "Adventures & Travel",
+        title: "4-Day Serengeti & Ngorongoro Overland Split ($600 Have / $300 Seat Open)",
+        desc: "4x4 Land Cruiser and park permits are booked for next Friday. One seat remains open to split the final $300 fuel and camp fee.",
+        img: "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=900&q=80",
+        hasMoney: true,
+        totalMoney: 900,
+        haveMoney: 600,
+        haveText: "$600 paid + 4x4 Cruiser & permits",
+        needText: "$300 co-traveler seat share",
+        likes: 41,
+        liked: false,
+        saved: false,
+        popular: true,
+        time: "3h ago",
+        comments: []
+      }
+    ];
+
+    const I18N = {
+      en: {
+        myProfile: "My Profile",
+        settings: "Settings",
+        replayLogo: "Replay Intro",
+        logout: "Logout",
+        navHome: "Home",
+        navCategories: "Categories",
+        navMessages: "Messages",
+        navAlerts: "Alerts",
+        navSaved: "Saved",
+        navPost: "Post",
+        popularTitle: "Popular Co-Fulfillments",
+        categoriesTitle: "Explore Categories",
+        newPostsTitle: "New Posts",
+        createModalTitle: "Publish a New Synapse",
+        comments: "Comments",
+        startChat: "Start Conversation",
+        savePost: "Save",
+        savedPost: "Saved",
+        deletePost: "Delete"
+      },
+      sw: {
+        myProfile: "Wasifu Wangu",
+        settings: "Mipangilio",
+        replayLogo: "Rudia Nembo",
+        logout: "Ondoka",
+        navHome: "Nyumbani",
+        navCategories: "Makundi",
+        navMessages: "Ujumbe",
+        navAlerts: "Taarifa",
+        navSaved: "Zilizohifadhiwa",
+        navPost: "Chapisha",
+        popularTitle: "Mawazo Maarufu",
+        categoriesTitle: "Chagua Kundi",
+        newPostsTitle: "Machapisho Mapya",
+        createModalTitle: "Weka Wazo Jipya SYNAPSE",
+        comments: "Maoni",
+        startChat: "Anza Mazungumzo",
+        savePost: "Hifadhi",
+        savedPost: "Imehifadhiwa",
+        deletePost: "Futa"
+      }
+    };
+
+    let state = {
+      user: JSON.parse(localStorage.getItem("synapse_user") || "null"),
+      posts: JSON.parse(localStorage.getItem("synapse_posts") || "null") || INITIAL_POSTS,
+      chats: JSON.parse(localStorage.getItem("synapse_chats") || "null") || {
+        "Daniel Kimaro": {
+          partnerName: "Daniel Kimaro",
+          partnerType: "Individual",
+          messages: [
+            { sender: "them", text: "Habari! Happy to share the full $1,000 equipment breakdown anytime.", time: "10:14 AM" }
+          ]
+        },
+        "Savannah Logistics Ltd": {
+          partnerName: "Savannah Logistics Ltd",
+          partnerType: "Company",
+          messages: [
+            { sender: "them", text: "Hello! Tell us a bit about your route operations experience.", time: "Yesterday" }
+          ]
+        }
+      },
+      lang: localStorage.getItem("synapse_lang") || "en",
+      theme: localStorage.getItem("synapse_theme") || "light",
+      authMode: "login",
+      expandedPostId: null,
+      activeChatPartner: null,
+      partnerTyping: false,
+      activeCategoryRoom: null,
+      entityFilter: "all",
+      formAuthorType: "Individual",
+      formTargetType: "Any (Both)",
+      formMoneyOn: true,
+      formImageUrl: PRESET_IMAGES[0]
+    };
+
+    let typingReplyTimer = null;
+
+    function persist() {
+      localStorage.setItem("synapse_user", JSON.stringify(state.user));
+      localStorage.setItem("synapse_posts", JSON.stringify(state.posts));
+      localStorage.setItem("synapse_chats", JSON.stringify(state.chats));
+      localStorage.setItem("synapse_lang", state.lang);
+      localStorage.setItem("synapse_theme", state.theme);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      setTimeout(() => box.classList.remove("show"), 2600);
+    }
+
+    /* =========================================================
+       SPLASH & AUTH FLOW
+       ========================================================= */
+    let splashAutoTimer = null;
+
+    function dismissSplashNow() {
+      if (splashAutoTimer) clearTimeout(splashAutoTimer);
+      document.getElementById("splashScreen").classList.add("hidden");
+      // Login page always comes first when the website opens
+      document.getElementById("appShell").classList.remove("active");
+      document.getElementById("authScreen").classList.add("active");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (state.theme === "dark") document.body.classList.add("dark-theme");
+      updateThemeButtons();
+      updateLangButtons();
+      renderPresetThumbs();
+
+      splashAutoTimer = setTimeout(dismissSplashNow, 3400);
+    });
+
+    function triggerSplashAnimation() {
+      const splash = document.getElementById("splashScreen");
+      splash.classList.remove("hidden", "is-playing");
+      void splash.offsetWidth; // Force reflow so stroke-draw & heartbeat restart cleanly
+      splash.classList.add("is-playing");
+    }
+
+    function replayIntroSplash() {
+      closeLeftMenu();
+      triggerSplashAnimation();
+      if (splashAutoTimer) clearTimeout(splashAutoTimer);
+      splashAutoTimer = setTimeout(() => {
+        document.getElementById("splashScreen").classList.add("hidden");
+      }, 3400);
+    }
+
+    function switchAuthMode(mode) {
+      state.authMode = mode;
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegisterBtn").classList.toggle("active", mode === "register");
+      document.getElementById("registerNameGroup").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "register" ? "Register" : "Sign In";
+      document.getElementById("authError").style.display = "none";
+    }
+
+    function togglePassVisibility() {
+      const inp = document.getElementById("authPassword");
+      const btn = document.getElementById("passToggleText");
+      const isHidden = inp.type === "password";
+      inp.type = isHidden ? "text" : "password";
+      if (btn) btn.textContent = isHidden ? "Hide" : "Show";
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      const nameInput = document.getElementById("authName").value.trim();
+      const errBox = document.getElementById("authError");
+
+      if (!email.includes("@") || pass.length < 6) {
+        errBox.textContent = "Please enter a valid email address and a password of at least 6 characters.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      const displayName = nameInput || email.split("@")[0].replace(/[._]/g, " ").replace(/ \w/g, c => c.toUpperCase());
+      state.user = {
+        name: displayName,
+        handle: "@" + email.split("@")[0].toLowerCase().replace(/[^a-z0-9]/g, ""),
+        email: email,
+        city: "Dar es Salaam, Tanzania",
+        bio: "Building practical partnerships on SYNAPSE.",
+        avatar: "",
+        status: "Active"
+      };
+      persist();
+      enterApp();
+    }
+
+    function enterDemoAccount() {
+      state.user = {
+        name: "Amina Juma",
+        handle: "@aminajuma",
+        email: "amina@synapse.co.tz",
+        city: "Kinondoni, Dar es Salaam",
+        bio: "Entrepreneur & collaborative partner seeking high-trust local ventures.",
+        avatar: "",
+        status: "Active"
+      };
+      persist();
+      enterApp();
+    }
+
+    function enterApp() {
+      document.getElementById("authScreen").classList.remove("active");
+      document.getElementById("appShell").classList.add("active");
+      syncUserUI();
+      applyTranslations();
+      renderAll();
+    }
+
+    function logoutUser() {
+      closeLeftMenu();
+      state.user = null;
+      localStorage.removeItem("synapse_user");
+      document.getElementById("appShell").classList.remove("active");
+      document.getElementById("authScreen").classList.add("active");
+    }
+
+    function syncUserUI() {
+      if (!state.user) return;
+      document.getElementById("menuUserName").textContent = state.user.name;
+      document.getElementById("menuUserHandle").textContent = state.user.handle;
+      const initials = state.user.name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+      const targets = [document.getElementById("menuAvatar"), document.getElementById("profileModalAvatar")];
+      targets.forEach(el => {
+        if (!el) return;
+        if (state.user.avatar) {
+          el.innerHTML = `<img src="${state.user.avatar}" alt="Avatar" />`;
+        } else {
+          el.textContent = initials || "SY";
+        }
+      });
+    }
+
+    /* =========================================================
+       TOP NAVIGATION & DROPDOWNS
+       ========================================================= */
+    function toggleLeftMenu(e) {
+      e.stopPropagation();
+      document.getElementById("leftDropdown").classList.toggle("open");
+    }
+
+    function closeLeftMenu() {
+      document.getElementById("leftDropdown").classList.remove("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const dd = document.getElementById("leftDropdown");
+      const btn = document.getElementById("threeDotsBtn");
+      if (dd && dd.classList.contains("open") && !dd.contains(e.target) && !btn.contains(e.target)) {
+        dd.classList.remove("open");
+      }
+    });
+
+    function navigateView(viewName) {
+      document.querySelectorAll(".dock-btn[data-view]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === "view-" + viewName);
+      });
+      renderAll();
+    }
+
+    function toggleSearchDrawer() {
+      const drawer = document.getElementById("searchDrawer");
+      const btn = document.getElementById("searchToggleBtn");
+      const isOpen = drawer.classList.toggle("open");
+      btn.classList.toggle("active", isOpen);
+      if (isOpen) document.getElementById("globalSearchInput").focus();
+    }
+
+    function clearSearch() {
+      document.getElementById("globalSearchInput").value = "";
+      state.entityFilter = "all";
+      document.querySelectorAll(".pill-chip").forEach(c => c.classList.toggle("active", c.dataset.entity === "all"));
+      renderAll();
+    }
+
+    function setEntityFilter(val, el) {
+      state.entityFilter = val;
+      document.querySelectorAll(".pill-chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderAll();
+    }
+
+    function applyFilters() {
+      renderAll();
+    }
+
+    function getFilteredPosts(categoryFilter = null, savedOnly = false) {
+      const q = (document.getElementById("globalSearchInput")?.value || "").trim().toLowerCase();
+      return state.posts.filter(p => {
+        if (categoryFilter && p.category !== categoryFilter) return false;
+        if (savedOnly && !p.saved) return false;
+        if (state.entityFilter !== "all" && p.authorType !== state.entityFilter) return false;
+        if (q) {
+          const hay = `${p.title} ${p.desc} ${p.authorName} ${p.category} ${p.haveText} ${p.needText}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    /* =========================================================
+       RENDERING: POPULAR, CATEGORIES, COMPACT FOLD/UNFOLD POSTS
+       ========================================================= */
+    function renderAll() {
+      renderPopularRail();
+      renderCategoriesGrid("homeCategoriesGrid");
+      renderCategoriesGrid("fullCategoriesGrid");
+      renderPostsList("homePostsFeed", getFilteredPosts());
+      renderPostsList("savedPostsFeed", getFilteredPosts(null, true));
+      renderThreadsList();
+      renderAlertsList();
+      if (state.activeCategoryRoom) {
+        renderPostsList("categoryRoomFeed", getFilteredPosts(state.activeCategoryRoom));
+      }
+    }
+
+    function renderPopularRail() {
+      const rail = document.getElementById("popularRail");
+      const popular = state.posts.filter(p => p.popular);
+      rail.innerHTML = popular.map(p => `
+        <article class="popular-card" onclick="unfoldAndScrollToPost('${p.id}')">
+          <img src="${p.img}" alt="${escapeHtml(p.title)}" />
+          <div class="popular-overlay">
+            <span class="popular-tag">${escapeHtml(p.authorType)} • ${escapeHtml(p.category)}</span>
+            <h3 class="popular-title">${escapeHtml(p.title)}</h3>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function unfoldAndScrollToPost(postId) {
+      navigateView("home");
+      state.expandedPostId = postId;
+      renderPostsList("homePostsFeed", getFilteredPosts());
+      setTimeout(() => {
+        const el = document.getElementById("post-card-" + postId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    }
+
+    function renderCategoriesGrid(containerId) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = CATEGORIES.map(cat => {
+        const count = state.posts.filter(p => p.category === cat.name).length;
+        return `
+          <div class="cat-card" onclick="openCategoryRoom('${cat.name}')">
+            <img src="${cat.img}" alt="${cat.name}" />
+            <div class="cat-card-overlay">
+              <div class="cat-card-name">${cat.name}</div>
+              <div class="cat-card-count">${count} active</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPostsList(containerId, list) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const t = I18N[state.lang];
+
+      if (!list.length) {
+        container.innerHTML = `<div style="padding:28px;text-align:center;color:var(--text-muted);grid-column:1/-1;">No matching posts found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => {
+        const isUnfolded = state.expandedPostId === p.id;
+        const pct = p.hasMoney && p.totalMoney > 0 ? Math.min(100, Math.round((p.haveMoney / p.totalMoney) * 100)) : 0;
+        const needAmt = p.hasMoney ? Math.max(0, p.totalMoney - p.haveMoney) : 0;
+        const isOwn = state.user && p.authorName === state.user.name;
+
+        const entitySvg = p.authorType === "Company"
+          ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h2v2H9zm4 0h2v2h-2z"/></svg>`
+          : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>`;
+
+        const coinSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 0 1 0 12"/></svg>`;
+
+        return `
+          <article class="post-card ${isUnfolded ? "unfolded" : ""}" id="post-card-${p.id}">
+            <div class="post-media" onclick="togglePostFold('${p.id}')">
+              <img src="${p.img}" alt="${escapeHtml(p.title)}" />
+              <div class="post-media-badges">
+                <span class="entity-badge">${entitySvg} ${escapeHtml(p.authorType)}</span>
+                ${p.hasMoney ? `<span class="money-pill">${coinSvg} $${needAmt} needed</span>` : ""}
+              </div>
+
+              <!-- Heart Like Button at Bottom-Right Corner of Picture -->
+              <button type="button" class="photo-like-btn ${p.liked ? "liked" : ""}" onclick="togglePostLike(event, '${p.id}')" aria-label="Like">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="${p.liked ? "#FFFFFF" : "none"}" stroke="#FFFFFF" stroke-width="2.2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                <span>${p.likes}</span>
+              </button>
+            </div>
+
+            <!-- Compact Header (Click to Unfold / Fold) -->
+            <div class="post-compact-bar" onclick="togglePostFold('${p.id}')">
+              <div class="post-title-row">
+                <h3 class="post-title">${escapeHtml(p.title)}</h3>
+                <span class="fold-indicator">${isUnfolded ? "Fold" : "Details"}</span>
+              </div>
+              <div class="post-mini-meta">
+                <span>${escapeHtml(p.authorName)} • Seeking ${escapeHtml(p.targetType)}</span>
+                <span>${escapeHtml(p.time)}</span>
+              </div>
+            </div>
+
+            <!-- Unfolded Full Details -->
+            <div class="post-expanded-body">
+              <p class="post-desc">${escapeHtml(p.desc)}</p>
+
+              <div class="halves-grid">
+                <div class="half-box have">
+                  <div class="half-label">What I Have</div>
+                  <div class="half-value">${escapeHtml(p.haveText)}</div>
+                </div>
+                <div class="half-box need">
+                  <div class="half-label">What I Need</div>
+                  <div class="half-value">${escapeHtml(p.needText)}</div>
+                </div>
+              </div>
+
+              ${p.hasMoney ? `
+                <div class="money-bar-wrap">
+                  <div class="money-numbers">
+                    <span>Goal: $${p.totalMoney}</span>
+                    <span style="color:var(--teal);">Have: $${p.haveMoney} (${pct}%)</span>
+                    <span style="color:var(--gold);">Gap: $${needAmt}</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              ` : ""}
+
+              <div class="post-actions-row">
+                <button type="button" class="btn-chat-start" onclick="openChatWithAuthor('${escapeAttr(p.authorName)}', '${escapeAttr(p.authorType)}')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                  </svg>
+                  <span>${t.startChat}</span>
+                </button>
+
+                <button type="button" class="btn-secondary-sm" onclick="toggleSavePost('${p.id}')">
+                  ${p.saved ? t.savedPost : t.savePost}
+                </button>
+
+                ${isOwn ? `<button type="button" class="btn-danger-sm" onclick="deletePost('${p.id}')">${t.deletePost}</button>` : ""}
+              </div>
+
+              <!-- Comments Section -->
+              <div class="comments-box">
+                <div class="comments-heading">${t.comments} (${p.comments.length})</div>
+                ${p.comments.map(c => `
+                  <div class="comment-item">
+                    <div class="comment-meta">${escapeHtml(c.author)}</div>
+                    <div>${escapeHtml(c.text)}</div>
+                  </div>
+                `).join("")}
+                <form class="comment-form" onsubmit="addPostComment(event, '${p.id}')">
+                  <input type="text" id="comment-input-${p.id}" placeholder="Write a comment..." required />
+                  <button type="submit" class="btn-secondary-sm" style="font-weight:700;">Post</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function togglePostFold(postId) {
+      state.expandedPostId = state.expandedPostId === postId ? null : postId;
+      renderAll();
+    }
+
+    function togglePostLike(e, postId) {
+      e.stopPropagation();
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      persist();
+      renderAll();
+    }
+
+    function toggleSavePost(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.saved = !post.saved;
+      persist();
+      renderAll();
+      showToast(post.saved ? "Saved to your list" : "Removed from saved");
+    }
+
+    function deletePost(postId) {
+      state.posts = state.posts.filter(p => p.id !== postId);
+      if (state.expandedPostId === postId) state.expandedPostId = null;
+      persist();
+      renderAll();
+      showToast("Post deleted");
+    }
+
+    function addPostComment(e, postId) {
+      e.preventDefault();
+      const inp = document.getElementById("comment-input-" + postId);
+      const text = inp.value.trim();
+      if (!text) return;
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.comments.push({
+        author: state.user ? state.user.name : "Member",
+        text
+      });
+      inp.value = "";
+      persist();
+      renderAll();
+    }
+
+    /* =========================================================
+       PURE FULL-SCREEN MESSENGER DIRECT CHAT ROOM
+       + WHATSAPP-STYLE MOVING TYPING DOTS ("typing...")
+       ========================================================= */
+    function openChatWithAuthor(partnerName, partnerType = "Individual") {
+      if (!state.chats[partnerName]) {
+        state.chats[partnerName] = {
+          partnerName,
+          partnerType,
+          messages: [
+            { sender: "them", text: `Habari! Thanks for reaching out. How would you like to collaborate?`, time: nowTime() }
+          ]
+        };
+        persist();
+      }
+      state.activeChatPartner = partnerName;
+      state.partnerTyping = false;
+      const thread = state.chats[partnerName];
+      document.getElementById("chatPartnerName").textContent = thread.partnerName;
+      document.getElementById("chatPartnerEntity").textContent = thread.partnerType;
+      document.getElementById("chatPartnerAvatar").textContent = thread.partnerName.split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
+
+      setPartnerTypingUI(false);
+      renderChatMessages();
+      document.getElementById("chatRoomScreen").classList.add("open");
+    }
+
+    function closeChatRoom() {
+      if (typingReplyTimer) clearTimeout(typingReplyTimer);
+      state.partnerTyping = false;
+      document.getElementById("chatRoomScreen").classList.remove("open");
+      state.activeChatPartner = null;
+      renderThreadsList();
+    }
+
+    function setPartnerTypingUI(isTyping) {
+      state.partnerTyping = isTyping;
+      const statusRow = document.getElementById("chatStatusRow");
+      const statusText = document.getElementById("chatStatusText");
+      const onlineDot = document.getElementById("chatOnlineDot");
+      if (!statusRow || !statusText || !onlineDot) return;
+
+      if (isTyping) {
+        statusRow.classList.add("is-typing");
+        onlineDot.style.display = "none";
+        statusText.textContent = "typing...";
+      } else {
+        statusRow.classList.remove("is-typing");
+        onlineDot.style.display = "inline-block";
+        statusText.textContent = "Online";
+      }
+    }
+
+    function renderChatMessages() {
+      const area = document.getElementById("chatMessagesArea");
+      const thread = state.chats[state.activeChatPartner];
+      if (!thread) return;
+
+      let html = thread.messages.map(m => `
+        <div class="msg-bubble ${m.sender === "me" ? "outgoing" : "incoming"}">
+          <div>${escapeHtml(m.text)}</div>
+          <span class="msg-time">${escapeHtml(m.time)}</span>
+        </div>
+      `).join("");
+
+      if (state.partnerTyping) {
+        html += `
+          <div class="typing-bubble" aria-label="Partner is typing">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+        `;
+      }
+
+      area.innerHTML = html;
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function handleUserTypingInput() {
+      // Ready for live Firebase presence/typing broadcast when connected
+    }
+
+    function handleSendChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById("chatInput");
+      const text = inp.value.trim();
+      if (!text || !state.activeChatPartner) return;
+      inp.value = "";
+      pushChatMessage(text);
+    }
+
+    function sendQuickChat(text) {
+      if (!state.activeChatPartner) return;
+      pushChatMessage(text);
+    }
+
+    function pushChatMessage(text) {
+      const partner = state.activeChatPartner;
+      const thread = state.chats[partner];
+      thread.messages.push({ sender: "me", text, time: nowTime() });
+      persist();
+      renderChatMessages();
+
+      if (typingReplyTimer) clearTimeout(typingReplyTimer);
+
+      // Show WhatsApp-style moving dots indicator after brief pause
+      setTimeout(() => {
+        if (state.activeChatPartner !== partner) return;
+        setPartnerTypingUI(true);
+        renderChatMessages();
+      }, 380);
+
+      typingReplyTimer = setTimeout(() => {
+        if (!state.chats[partner]) return;
+        const replies = [
+          "That sounds great! Let's align on the next steps and schedule a quick call.",
+          "I appreciate your clarity. Are you free later today to finalize details?",
+          "Asante! Glad we connected on SYNAPSE—let's move forward together."
+        ];
+        const reply = replies[thread.messages.length % replies.length];
+        thread.messages.push({ sender: "them", text: reply, time: nowTime() });
+        persist();
+        if (state.activeChatPartner === partner) {
+          setPartnerTypingUI(false);
+          renderChatMessages();
+        }
+      }, 2100);
+    }
+
+    function renderThreadsList() {
+      const listEl = document.getElementById("threadsList");
+      const entries = Object.values(state.chats);
+      document.getElementById("msgCountBadge").textContent = entries.length;
+      listEl.innerHTML = entries.map(t => {
+        const last = t.messages[t.messages.length - 1];
+        const initials = t.partnerName.split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
+        return `
+          <div class="thread-card" onclick="openChatWithAuthor('${escapeAttr(t.partnerName)}', '${escapeAttr(t.partnerType)}')">
+            <div class="dropdown-avatar">${initials}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <strong style="font-size:0.94rem;">${escapeHtml(t.partnerName)}</strong>
+                <span class="chat-entity-tag">${escapeHtml(t.partnerType)}</span>
+              </div>
+              <div style="font-size:0.83rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${last ? escapeHtml(last.text) : "Tap to open conversation"}
+              </div>
+            </div>
+            <span style="font-size:0.75rem;color:var(--teal);font-weight:700;">Open</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAlertsList() {
+      const el = document.getElementById("alertsList");
+      el.innerHTML = `
+        <div class="thread-card">
+          <div style="flex:1;">
+            <strong>Daniel Kimaro</strong> is active and open to discussing the $450 coffee kiosk share.
+            <div style="font-size:0.76rem;color:var(--text-muted);margin-top:3px;">Just now</div>
+          </div>
+        </div>
+        <div class="thread-card">
+          <div style="flex:1;">
+            <strong>Savannah Logistics Ltd</strong> posted a new Company partnership opportunity.
+            <div style="font-size:0.76rem;color:var(--text-muted);margin-top:3px;">34m ago</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       CREATE POST MODAL & MONEY SHARE TOGGLE
+       ========================================================= */
+    function openCreatePostModal() {
+      document.getElementById("createPostModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (id === "categoryRoomModal") state.activeCategoryRoom = null;
+    }
+
+    function setFormAuthorType(type) {
+      state.formAuthorType = type;
+      document.getElementById("authorTypeInd").classList.toggle("active", type === "Individual");
+      document.getElementById("authorTypeComp").classList.toggle("active", type === "Company");
+    }
+
+    function setFormTargetType(type) {
+      state.formTargetType = type;
+      document.getElementById("targetInd").classList.toggle("active", type === "Individual");
+      document.getElementById("targetComp").classList.toggle("active", type === "Company");
+      document.getElementById("targetAny").classList.toggle("active", type === "Any (Both)");
+    }
+
+    function toggleMoneyShare() {
+      state.formMoneyOn = !state.formMoneyOn;
+      document.getElementById("moneySwitchBtn").classList.toggle("on", state.formMoneyOn);
+      document.getElementById("moneyFieldsGroup").style.display = state.formMoneyOn ? "grid" : "none";
+      document.getElementById("moneyToggleHint").textContent = state.formMoneyOn
+        ? "ON — Include financial amounts"
+        : "OFF — Non-monetary collaboration";
+    }
+
+    function renderPresetThumbs() {
+      const box = document.getElementById("presetThumbs");
+      box.innerHTML = PRESET_IMAGES.map((url, idx) => `
+        <button type="button" class="preset-thumb ${idx === 0 ? "selected" : ""}" onclick="selectPresetImage('${url}', this)">
+          <img src="${url}" alt="Preset ${idx + 1}" />
+        </button>
+      `).join("");
+    }
+
+    function selectPresetImage(url, btn) {
+      state.formImageUrl = url;
+      document.getElementById("postImagePreview").src = url;
+      document.querySelectorAll(".preset-thumb").forEach(t => t.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function handlePostImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.formImageUrl = ev.target.result;
+        document.getElementById("postImagePreview").src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCreatePost(e) {
+      e.preventDefault();
+      const title = document.getElementById("postTitle").value.trim();
+      const desc = document.getElementById("postDesc").value.trim();
+      const category = document.getElementById("postCategory").value;
+      const haveText = document.getElementById("postHaveText").value.trim();
+      const needText = document.getElementById("postNeedText").value.trim();
+      const totalMoney = Number(document.getElementById("postTotalMoney").value) || 0;
+      const haveMoney = Number(document.getElementById("postHaveMoney").value) || 0;
+
+      const newPost = {
+        id: "p_" + Date.now(),
+        authorName: state.user ? state.user.name : "SYNAPSE Member",
+        authorType: state.formAuthorType,
+        targetType: state.formTargetType,
+        category,
+        title,
+        desc,
+        img: state.formImageUrl,
+        hasMoney: state.formMoneyOn,
+        totalMoney: state.formMoneyOn ? totalMoney : 0,
+        haveMoney: state.formMoneyOn ? haveMoney : 0,
+        haveText,
+        needText,
+        likes: 1,
+        liked: true,
+        saved: false,
+        popular: true,
+        time: "Just now",
+        comments: []
+      };
+
+      state.posts.unshift(newPost);
+      persist();
+      closeModal("createPostModal");
+      e.target.reset();
+      state.formImageUrl = PRESET_IMAGES[0];
+      document.getElementById("postImagePreview").src = PRESET_IMAGES[0];
+      renderAll();
+      showToast("Published live to SYNAPSE");
+    }
+
+    /* =========================================================
+       CATEGORY ROOM, PROFILE & SETTINGS
+       ========================================================= */
+    function openCategoryRoom(catName) {
+      state.activeCategoryRoom = catName;
+      document.getElementById("catRoomTitle").textContent = catName;
+      renderPostsList("categoryRoomFeed", getFilteredPosts(catName));
+      document.getElementById("categoryRoomModal").classList.add("open");
+    }
+
+    function openCreatePostInCategory() {
+      const cat = state.activeCategoryRoom;
+      closeModal("categoryRoomModal");
+      if (cat) document.getElementById("postCategory").value = cat;
+      openCreatePostModal();
+    }
+
+    function openProfileModal() {
+      closeLeftMenu();
+      if (!state.user) return;
+      document.getElementById("profNameInput").value = state.user.name;
+      document.getElementById("profHandleInput").value = state.user.handle;
+      document.getElementById("profCityInput").value = state.user.city || "";
+      document.getElementById("profBioInput").value = state.user.bio || "";
+      syncUserUI();
+      document.getElementById("profileModal").classList.add("open");
+    }
+
+    function handleProfileAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !state.user) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.user.avatar = ev.target.result;
+        persist();
+        syncUserUI();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileChanges(e) {
+      e.preventDefault();
+      if (!state.user) return;
+      state.user.name = document.getElementById("profNameInput").value.trim();
+      state.user.handle = document.getElementById("profHandleInput").value.trim();
+      state.user.city = document.getElementById("profCityInput").value.trim();
+      state.user.bio = document.getElementById("profBioInput").value.trim();
+      persist();
+      syncUserUI();
+      closeModal("profileModal");
+      showToast("Profile updated");
+    }
+
+    function openSettingsModal() {
+      closeLeftMenu();
+      document.getElementById("accountStatusLabel").textContent = state.user?.status || "Active";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      persist();
+      updateLangButtons();
+      applyTranslations();
+      renderAll();
+    }
+
+    function updateLangButtons() {
+      document.getElementById("langEnBtn").classList.toggle("active", state.lang === "en");
+      document.getElementById("langSwBtn").classList.toggle("active", state.lang === "sw");
+    }
+
+    function applyTranslations() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      document.body.classList.toggle("dark-theme", theme === "dark");
+      persist();
+      updateThemeButtons();
+    }
+
+    function updateThemeButtons() {
+      document.getElementById("themeLightBtn").classList.toggle("active", state.theme === "light");
+      document.getElementById("themeDarkBtn").classList.toggle("active", state.theme === "dark");
+    }
+
+    function sendFeedback() {
+      const inp = document.getElementById("feedbackInput");
+      if (!inp.value.trim()) return;
+      inp.value = "";
+      showToast("Feedback received. Thank you!");
+    }
+
+    function exportUserData() {
+      const blob = new Blob([JSON.stringify({ user: state.user, posts: state.posts, chats: state.chats }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "synapse-account-data.json";
+      a.click();
+    }
+
+    function clearLocalHistory() {
+      state.posts = INITIAL_POSTS;
+      persist();
+      renderAll();
+      showToast("History reset");
+    }
+
+    function setAccountStatus(status) {
+      if (!state.user) return;
+      state.user.status = status;
+      persist();
+      document.getElementById("accountStatusLabel").textContent = status;
+      showToast("Account status: " + status);
+    }
+
+    function deleteAccount() {
+      closeModal("settingsModal");
+      logoutUser();
+      showToast("Account deleted");
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\'");
+    }
+  </script>
+</body>
+</html>
