@@ -188,11 +188,7 @@
       overflow: hidden;
     }
 
-    .ecg-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .ecg-svg { width: 100%; height: 100%; display: block; }
 
     .ecg-line-bg {
       fill: none;
@@ -534,7 +530,26 @@
       color: var(--text-primary);
     }
 
-    @media (max-width: 480px) {
+    .mode-pill {
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .mode-pill.real {
+      background: rgba(36, 130, 89, 0.14);
+      color: var(--success);
+    }
+
+    .mode-pill.demo {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    @media (max-width: 540px) {
       .brand-mini-name { display: none; }
     }
 
@@ -1774,6 +1789,7 @@
         <div class="brand-mini" onclick="navigateView('home')">
           <div id="topbarLogoSlot" class="brand-mini-emblem" aria-label="SYNAPSE logo"></div>
           <span class="brand-mini-name">SYNAPSE</span>
+          <span class="mode-pill real" id="headerModePill">REAL</span>
         </div>
 
         <div class="left-dropdown" id="leftDropdown">
@@ -2192,7 +2208,7 @@
   <div class="toast" id="toastBox"></div>
 
   <!-- =========================================================
-       9. APPLICATION LOGIC + FIREBASE AUTH & FIRESTORE
+       9. APPLICATION LOGIC + STRICT REAL vs DEMO SEPARATION
        ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
@@ -2279,51 +2295,53 @@
       "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80"
     ];
 
-    // Used ONLY when "Continue with Demo Account" is selected
-    const DEMO_POSTS = [
-      {
-        id: "demo_p1",
-        authorName: "Daniel Kimaro",
-        authorType: "Individual",
-        targetType: "Any (Both)",
-        category: "Business & Ventures",
-        title: "$1,000 Specialty Coffee Kiosk — Have $550, Need $450 Partner",
-        desc: "I secured a prime morning commuter spot in Kinondoni and purchased the commercial grinder. I have $550 in my account toward the $1,000 launch budget and need a $450 co-owner for a transparent 55/45 profit split.",
-        img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
-        hasMoney: true,
-        totalMoney: 1000,
-        haveMoney: 550,
-        haveText: "$550 cash + Kiosk spot & grinder",
-        needText: "$450 partner (45% equity share)",
-        likes: 28,
-        liked: false,
-        saved: false,
-        popular: true,
-        time: "Demo",
-        comments: []
-      },
-      {
-        id: "demo_p2",
-        authorName: "Savannah Logistics Ltd",
-        authorType: "Company",
-        targetType: "Individual",
-        category: "Business & Ventures",
-        title: "Cold-Chain Delivery Van — Company Has Vehicle, Needs Licensed Driver Partner",
-        desc: "We own an insured refrigerated van serving Dar es Salaam supermarkets and need an experienced route-operations partner to manage daily dispatch and revenue share.",
-        img: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80",
-        hasMoney: false,
-        totalMoney: 0,
-        haveMoney: 0,
-        haveText: "Insured refrigerated van + fuel float",
-        needText: "Operations & route partner",
-        likes: 19,
-        liked: false,
-        saved: false,
-        popular: true,
-        time: "Demo",
-        comments: []
-      }
-    ];
+    // Seeded ONLY for Demo Mode. Never shown in Real Account.
+    function getSeedDemoPosts() {
+      return [
+        {
+          id: "demo_seed_1",
+          authorName: "Daniel Kimaro (Demo)",
+          authorType: "Individual",
+          targetType: "Any (Both)",
+          category: "Business & Ventures",
+          title: "[DEMO] $1,000 Coffee Kiosk — Have $550, Need $450 Partner",
+          desc: "Sample demo listing. When you sign in with your real account, only real Firestore posts appear.",
+          img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+          hasMoney: true,
+          totalMoney: 1000,
+          haveMoney: 550,
+          haveText: "$550 cash + Kiosk spot",
+          needText: "$450 partner (45% share)",
+          likes: 12,
+          liked: false,
+          saved: false,
+          popular: true,
+          time: "Demo",
+          comments: []
+        },
+        {
+          id: "demo_seed_2",
+          authorName: "Savannah Logistics (Demo)",
+          authorType: "Company",
+          targetType: "Individual",
+          category: "Business & Ventures",
+          title: "[DEMO] Cold-Chain Delivery Van — Needs Route Partner",
+          desc: "Sample demo company post for testing the demo experience.",
+          img: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80",
+          hasMoney: false,
+          totalMoney: 0,
+          haveMoney: 0,
+          haveText: "Refrigerated van ready",
+          needText: "Route operations partner",
+          likes: 8,
+          liked: false,
+          saved: false,
+          popular: true,
+          time: "Demo",
+          comments: []
+        }
+      ];
+    }
 
     const I18N = {
       en: {
@@ -2370,15 +2388,12 @@
       }
     };
 
-    function isRealAccount() {
-      return Boolean(state.user && !state.user.isDemo);
-    }
-
     let state = {
-      user: JSON.parse(localStorage.getItem("synapse_user") || "null"),
+      sessionMode: null, // "real" | "demo" | null
+      user: null,
       firebasePosts: [],
-      demoPosts: JSON.parse(localStorage.getItem("synapse_demo_posts") || "null") || DEMO_POSTS,
-      chats: JSON.parse(localStorage.getItem("synapse_chats") || "null") || {},
+      demoPosts: [],
+      chats: {},
       lang: localStorage.getItem("synapse_lang") || "en",
       theme: localStorage.getItem("synapse_theme") || "light",
       authMode: "login",
@@ -2393,22 +2408,31 @@
       formImageUrl: PRESET_IMAGES[0]
     };
 
+    let switchingToDemo = false;
     let typingReplyTimer = null;
     let unsubscribePosts = null;
 
-    // Real account -> ONLY real Firestore posts (no fake/demo posts).
-    // Demo account -> local demo posts.
-    function getAllPosts() {
-      if (isRealAccount()) {
-        return state.firebasePosts;
-      }
-      return state.demoPosts;
+    function isRealMode() {
+      return state.sessionMode === "real" && Boolean(auth.currentUser);
     }
 
-    function persist() {
-      localStorage.setItem("synapse_user", JSON.stringify(state.user));
-      localStorage.setItem("synapse_demo_posts", JSON.stringify(state.demoPosts));
-      localStorage.setItem("synapse_chats", JSON.stringify(state.chats));
+    function getActivePosts() {
+      if (isRealMode()) {
+        return state.firebasePosts;
+      }
+      if (state.sessionMode === "demo") {
+        return state.demoPosts;
+      }
+      return [];
+    }
+
+    function persistDemoState() {
+      if (state.sessionMode !== "demo") return;
+      localStorage.setItem("synapse_demo_posts_v2", JSON.stringify(state.demoPosts));
+      localStorage.setItem("synapse_demo_chats_v2", JSON.stringify(state.chats));
+    }
+
+    function persistPrefs() {
       localStorage.setItem("synapse_lang", state.lang);
       localStorage.setItem("synapse_theme", state.theme);
     }
@@ -2421,15 +2445,15 @@
     }
 
     /* =========================================================
-       FIRESTORE REAL-TIME POSTS LISTENER
+       FIRESTORE REAL-TIME POSTS LISTENER (REAL ACCOUNT ONLY)
        ========================================================= */
     function startFirestorePostsListener() {
       if (unsubscribePosts) return;
       try {
         const q = query(collection(db, "posts"), orderBy("createdAtMs", "desc"));
         unsubscribePosts = onSnapshot(q, (snapshot) => {
-          const savedIds = JSON.parse(localStorage.getItem("synapse_saved_ids") || "[]");
-          const likedIds = JSON.parse(localStorage.getItem("synapse_liked_ids") || "[]");
+          const savedIds = JSON.parse(localStorage.getItem("synapse_real_saved_ids") || "[]");
+          const likedIds = JSON.parse(localStorage.getItem("synapse_real_liked_ids") || "[]");
 
           state.firebasePosts = snapshot.docs.map(d => {
             const data = d.data();
@@ -2457,7 +2481,10 @@
               comments: Array.isArray(data.comments) ? data.comments : []
             };
           });
-          renderAll();
+
+          if (isRealMode()) {
+            renderAll();
+          }
         }, (err) => {
           console.warn("Firestore posts listener warning:", err.message);
         });
@@ -2466,17 +2493,29 @@
       }
     }
 
+    function stopFirestorePostsListener() {
+      if (unsubscribePosts) {
+        unsubscribePosts();
+        unsubscribePosts = null;
+      }
+      state.firebasePosts = [];
+    }
+
     /* =========================================================
-       SPLASH & AUTH FLOW (FIREBASE AUTH + DEMO FALLBACK)
+       SPLASH & AUTH FLOW
        ========================================================= */
     let splashAutoTimer = null;
 
     function dismissSplashNow() {
       if (splashAutoTimer) clearTimeout(splashAutoTimer);
       document.getElementById("splashScreen").classList.add("hidden");
-      if (!state.user) {
+      if (!state.sessionMode) {
         document.getElementById("appShell").classList.remove("active");
         document.getElementById("authScreen").classList.add("active");
+      } else {
+        document.getElementById("authScreen").classList.remove("active");
+        document.getElementById("appShell").classList.add("active");
+        renderAll();
       }
     }
 
@@ -2489,10 +2528,12 @@
 
       onAuthStateChanged(auth, async (fbUser) => {
         if (fbUser) {
+          switchingToDemo = false;
           let displayName = fbUser.displayName || fbUser.email.split("@")[0];
           let city = "Dar es Salaam, Tanzania";
           let bio = "Building practical partnerships on SYNAPSE.";
           let handle = "@" + fbUser.email.split("@")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+
           try {
             const snap = await getDoc(doc(db, "users", fbUser.uid));
             if (snap.exists()) {
@@ -2504,6 +2545,9 @@
             }
           } catch (_) {}
 
+          state.sessionMode = "real";
+          state.demoPosts = [];
+          state.chats = JSON.parse(localStorage.getItem("synapse_real_chats_" + fbUser.uid) || "{}");
           state.user = {
             uid: fbUser.uid,
             isDemo: false,
@@ -2512,16 +2556,24 @@
             email: fbUser.email,
             city,
             bio,
-            avatar: state.user && !state.user.isDemo ? (state.user.avatar || "") : "",
+            avatar: "",
             status: "Active"
           };
-          persist();
+          startFirestorePostsListener();
           if (document.getElementById("splashScreen").classList.contains("hidden")) {
-            enterApp();
+            enterApp("real");
           }
-        } else if (state.user && !state.user.isDemo) {
-          state.user = null;
-          localStorage.removeItem("synapse_user");
+        } else {
+          stopFirestorePostsListener();
+          if (switchingToDemo) return;
+          if (state.sessionMode === "real") {
+            state.sessionMode = null;
+            state.user = null;
+            document.getElementById("appShell").classList.remove("active");
+            if (document.getElementById("splashScreen").classList.contains("hidden")) {
+              document.getElementById("authScreen").classList.add("active");
+            }
+          }
         }
       });
     });
@@ -2591,6 +2643,7 @@
       submitBtn.textContent = state.authMode === "register" ? "Creating Account..." : "Signing In...";
 
       try {
+        switchingToDemo = false;
         let cred;
         let displayName = nameInput || email.split("@")[0].replace(/[._]/g, " ").replace(/ \w/g, c => c.toUpperCase());
 
@@ -2618,6 +2671,9 @@
           } catch (_) {}
         }
 
+        state.sessionMode = "real";
+        state.demoPosts = [];
+        state.chats = JSON.parse(localStorage.getItem("synapse_real_chats_" + cred.user.uid) || "{}");
         state.user = {
           uid: cred.user.uid,
           isDemo: false,
@@ -2629,9 +2685,9 @@
           avatar: "",
           status: "Active"
         };
-        persist();
-        enterApp();
-        showToast("Signed in to real account (" + state.user.email + ")");
+        startFirestorePostsListener();
+        enterApp("real");
+        showToast("Real account: " + state.user.email);
       } catch (err) {
         errBox.textContent = friendlyAuthError(err);
         errBox.style.display = "block";
@@ -2641,37 +2697,54 @@
       }
     }
 
-    function enterDemoAccount() {
+    async function enterDemoAccount() {
+      switchingToDemo = true;
+      stopFirestorePostsListener();
+      try {
+        await signOut(auth);
+      } catch (_) {}
+
+      state.sessionMode = "demo";
+      state.firebasePosts = [];
+      state.demoPosts = JSON.parse(localStorage.getItem("synapse_demo_posts_v2") || "null") || getSeedDemoPosts();
+      state.chats = JSON.parse(localStorage.getItem("synapse_demo_chats_v2") || "null") || {};
       state.user = {
         uid: "demo_user",
         isDemo: true,
-        name: "Amina Juma (Demo)",
-        handle: "@demouser",
-        email: "demo@synapse.co.tz",
+        name: "Demo Guest",
+        handle: "@demoguest",
+        email: "demo@synapse.local",
         city: "Kinondoni, Dar es Salaam",
-        bio: "Exploring SYNAPSE in demo mode.",
+        bio: "Sandbox demo account.",
         avatar: "",
         status: "Active"
       };
-      persist();
-      enterApp();
-      showToast("Demo mode active");
+      persistDemoState();
+      enterApp("demo");
+      showToast("Demo account active (isolated sandbox)");
     }
 
-    function enterApp() {
+    function enterApp(mode) {
+      state.sessionMode = mode;
+      state.expandedPostId = null;
       document.getElementById("authScreen").classList.remove("active");
       document.getElementById("appShell").classList.add("active");
       syncUserUI();
       applyTranslations();
-      startFirestorePostsListener();
       renderAll();
     }
 
     async function logoutUser() {
       closeLeftMenu();
+      switchingToDemo = false;
+      stopFirestorePostsListener();
       try { await signOut(auth); } catch (_) {}
+      state.sessionMode = null;
       state.user = null;
-      localStorage.removeItem("synapse_user");
+      state.firebasePosts = [];
+      state.demoPosts = [];
+      state.chats = {};
+      state.expandedPostId = null;
       document.getElementById("appShell").classList.remove("active");
       document.getElementById("authScreen").classList.add("active");
     }
@@ -2680,6 +2753,18 @@
       if (!state.user) return;
       document.getElementById("menuUserName").textContent = state.user.name;
       document.getElementById("menuUserHandle").textContent = state.user.handle;
+
+      const pill = document.getElementById("headerModePill");
+      if (pill) {
+        if (isRealMode()) {
+          pill.textContent = "REAL";
+          pill.className = "mode-pill real";
+        } else {
+          pill.textContent = "DEMO";
+          pill.className = "mode-pill demo";
+        }
+      }
+
       const initials = state.user.name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
       const targets = [document.getElementById("menuAvatar"), document.getElementById("profileModalAvatar")];
       targets.forEach(el => {
@@ -2750,7 +2835,7 @@
 
     function getFilteredPosts(categoryFilter = null, savedOnly = false) {
       const q = (document.getElementById("globalSearchInput")?.value || "").trim().toLowerCase();
-      return getAllPosts().filter(p => {
+      return getActivePosts().filter(p => {
         if (categoryFilter && p.category !== categoryFilter) return false;
         if (savedOnly && !p.saved) return false;
         if (state.entityFilter !== "all" && p.authorType !== state.entityFilter) return false;
@@ -2780,9 +2865,12 @@
 
     function renderPopularRail() {
       const rail = document.getElementById("popularRail");
-      const popular = getAllPosts().filter(p => p.popular);
+      const popular = getActivePosts().filter(p => p.popular);
       if (!popular.length) {
-        rail.innerHTML = `<div class="empty-feed-box" style="width:100%;">No published Synapses yet. Tap <strong>+ Post</strong> to create the first real post.</div>`;
+        const emptyText = isRealMode()
+          ? "No real Firestore posts yet. Tap <strong>+ Post</strong> to publish your first real Synapse."
+          : "No demo posts in list.";
+        rail.innerHTML = `<div class="empty-feed-box" style="width:100%;">${emptyText}</div>`;
         return;
       }
       rail.innerHTML = popular.map(p => `
@@ -2809,7 +2897,7 @@
     function renderCategoriesGrid(containerId) {
       const el = document.getElementById(containerId);
       if (!el) return;
-      const all = getAllPosts();
+      const all = getActivePosts();
       el.innerHTML = CATEGORIES.map(cat => {
         const count = all.filter(p => p.category === cat.name).length;
         return `
@@ -2830,9 +2918,9 @@
       const t = I18N[state.lang];
 
       if (!list.length) {
-        const emptyMsg = isRealAccount()
+        const emptyMsg = isRealMode()
           ? "No real posts here yet. Tap <strong>+ Post</strong> to publish to Firestore."
-          : "No posts found.";
+          : "No demo posts found.";
         container.innerHTML = `<div class="empty-feed-box">${emptyMsg}</div>`;
         return;
       }
@@ -2948,56 +3036,57 @@
 
     async function togglePostLike(e, postId) {
       e.stopPropagation();
-      const post = getAllPosts().find(p => p.id === postId);
+      const post = getActivePosts().find(p => p.id === postId);
       if (!post) return;
 
       post.liked = !post.liked;
       post.likes += post.liked ? 1 : -1;
 
-      const likedIds = JSON.parse(localStorage.getItem("synapse_liked_ids") || "[]");
-      const nextLiked = post.liked ? [...new Set([...likedIds, postId])] : likedIds.filter(id => id !== postId);
-      localStorage.setItem("synapse_liked_ids", JSON.stringify(nextLiked));
-
-      if (post.isFirestore) {
+      if (isRealMode() && post.isFirestore) {
+        const likedIds = JSON.parse(localStorage.getItem("synapse_real_liked_ids") || "[]");
+        const nextLiked = post.liked ? [...new Set([...likedIds, postId])] : likedIds.filter(id => id !== postId);
+        localStorage.setItem("synapse_real_liked_ids", JSON.stringify(nextLiked));
         try {
           await updateDoc(doc(db, "posts", postId), { likes: post.likes });
         } catch (err) {
           console.warn("Like sync error:", err.message);
         }
       } else {
-        persist();
+        persistDemoState();
       }
       renderAll();
     }
 
     function toggleSavePost(postId) {
-      const post = getAllPosts().find(p => p.id === postId);
+      const post = getActivePosts().find(p => p.id === postId);
       if (!post) return;
       post.saved = !post.saved;
 
-      const savedIds = JSON.parse(localStorage.getItem("synapse_saved_ids") || "[]");
-      const nextSaved = post.saved ? [...new Set([...savedIds, postId])] : savedIds.filter(id => id !== postId);
-      localStorage.setItem("synapse_saved_ids", JSON.stringify(nextSaved));
-
-      if (!post.isFirestore) persist();
+      if (isRealMode()) {
+        const savedIds = JSON.parse(localStorage.getItem("synapse_real_saved_ids") || "[]");
+        const nextSaved = post.saved ? [...new Set([...savedIds, postId])] : savedIds.filter(id => id !== postId);
+        localStorage.setItem("synapse_real_saved_ids", JSON.stringify(nextSaved));
+      } else {
+        persistDemoState();
+      }
       renderAll();
-      showToast(post.saved ? "Saved to your list" : "Removed from saved");
+      showToast(post.saved ? "Saved" : "Removed from saved");
     }
 
     async function deletePost(postId) {
-      const post = getAllPosts().find(p => p.id === postId);
+      const post = getActivePosts().find(p => p.id === postId);
       if (!post) return;
 
-      if (post.isFirestore) {
+      if (isRealMode() && post.isFirestore) {
         try {
           await deleteDoc(doc(db, "posts", postId));
-          showToast("Deleted from Firebase");
+          showToast("Deleted from Firestore");
         } catch (err) {
           showToast("Delete failed: " + err.message);
         }
       } else {
         state.demoPosts = state.demoPosts.filter(p => p.id !== postId);
-        persist();
+        persistDemoState();
         showToast("Demo post deleted");
       }
       if (state.expandedPostId === postId) state.expandedPostId = null;
@@ -3009,7 +3098,7 @@
       const inp = document.getElementById("comment-input-" + postId);
       const text = inp.value.trim();
       if (!text) return;
-      const post = getAllPosts().find(p => p.id === postId);
+      const post = getActivePosts().find(p => p.id === postId);
       if (!post) return;
 
       const newComment = {
@@ -3018,7 +3107,7 @@
       };
       inp.value = "";
 
-      if (post.isFirestore) {
+      if (isRealMode() && post.isFirestore) {
         try {
           const updatedComments = [...post.comments, newComment];
           await updateDoc(doc(db, "posts", postId), { comments: updatedComments });
@@ -3027,7 +3116,7 @@
         }
       } else {
         post.comments.push(newComment);
-        persist();
+        persistDemoState();
         renderAll();
       }
     }
@@ -3035,6 +3124,14 @@
     /* =========================================================
        DIRECT CHAT ROOM
        ========================================================= */
+    function persistChatsForCurrentSession() {
+      if (isRealMode() && state.user?.uid) {
+        localStorage.setItem("synapse_real_chats_" + state.user.uid, JSON.stringify(state.chats));
+      } else if (state.sessionMode === "demo") {
+        persistDemoState();
+      }
+    }
+
     function openChatWithAuthor(partnerName, partnerType = "Individual") {
       if (!state.chats[partnerName]) {
         state.chats[partnerName] = {
@@ -3042,7 +3139,7 @@
           partnerType,
           messages: []
         };
-        persist();
+        persistChatsForCurrentSession();
       }
       state.activeChatPartner = partnerName;
       state.partnerTyping = false;
@@ -3129,10 +3226,10 @@
       const thread = state.chats[partner];
       const timeStr = nowTime();
       thread.messages.push({ sender: "me", text, time: timeStr });
-      persist();
+      persistChatsForCurrentSession();
       renderChatMessages();
 
-      if (isRealAccount()) {
+      if (isRealMode()) {
         try {
           await addDoc(collection(db, "messages"), {
             fromUid: state.user.uid,
@@ -3142,12 +3239,11 @@
             createdAt: serverTimestamp()
           });
         } catch (err) {
-          console.warn("Message Firestore log warning:", err.message);
+          console.warn("Message Firestore warning:", err.message);
         }
         return;
       }
 
-      // Simulated reply only in Demo Account mode
       if (typingReplyTimer) clearTimeout(typingReplyTimer);
       setTimeout(() => {
         if (state.activeChatPartner !== partner) return;
@@ -3158,18 +3254,17 @@
       typingReplyTimer = setTimeout(() => {
         if (!state.chats[partner]) return;
         const replies = [
-          "That sounds great! Let's align on the next steps and schedule a quick call.",
-          "I appreciate your clarity. Are you free later today to finalize details?",
-          "Asante! Glad we connected on SYNAPSE—let's move forward together."
+          "Demo reply: Sounds good! Let's coordinate on the next step.",
+          "Demo reply: Happy to discuss details whenever you are ready."
         ];
         const reply = replies[thread.messages.length % replies.length];
         thread.messages.push({ sender: "them", text: reply, time: nowTime() });
-        persist();
+        persistChatsForCurrentSession();
         if (state.activeChatPartner === partner) {
           setPartnerTypingUI(false);
           renderChatMessages();
         }
-      }, 2100);
+      }, 1800);
     }
 
     function renderThreadsList() {
@@ -3203,18 +3298,11 @@
 
     function renderAlertsList() {
       const el = document.getElementById("alertsList");
-      if (isRealAccount()) {
-        el.innerHTML = `<div class="empty-feed-box">Signed in as <strong>${escapeHtml(state.user.email)}</strong>. New live activity from Firestore will appear here.</div>`;
+      if (isRealMode()) {
+        el.innerHTML = `<div class="empty-feed-box">Real account: <strong>${escapeHtml(state.user.email)}</strong>. Live Firestore activity will appear here.</div>`;
         return;
       }
-      el.innerHTML = `
-        <div class="thread-card">
-          <div style="flex:1;">
-            <strong>Demo Mode</strong> — Sample alert shown in demo account only.
-            <div style="font-size:0.76rem;color:var(--text-muted);margin-top:3px;">Demo</div>
-          </div>
-        </div>
-      `;
+      el.innerHTML = `<div class="empty-feed-box">Demo account active.</div>`;
     }
 
     /* =========================================================
@@ -3314,7 +3402,7 @@
       };
 
       try {
-        if (isRealAccount()) {
+        if (isRealMode()) {
           await addDoc(collection(db, "posts"), postPayload);
           closeModal("createPostModal");
           e.target.reset();
@@ -3328,225 +3416,15 @@
             liked: true,
             saved: false,
             popular: true,
-            time: "Just now"
+            time: "Demo now"
           });
-          persist();
+          persistDemoState();
           closeModal("createPostModal");
           e.target.reset();
           state.formImageUrl = PRESET_IMAGES[0];
           document.getElementById("postImagePreview").src = PRESET_IMAGES[0];
           renderAll();
-          showToast("Published in Demo mode");
+          showToast("Published to Demo list only");
         }
       } catch (err) {
-        showToast("Publish failed: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Publish to SYNAPSE";
-      }
-    }
-
-    /* =========================================================
-       CATEGORY ROOM, PROFILE & SETTINGS
-       ========================================================= */
-    function openCategoryRoom(catName) {
-      state.activeCategoryRoom = catName;
-      document.getElementById("catRoomTitle").textContent = catName;
-      renderPostsList("categoryRoomFeed", getFilteredPosts(catName));
-      document.getElementById("categoryRoomModal").classList.add("open");
-    }
-
-    function openCreatePostInCategory() {
-      const cat = state.activeCategoryRoom;
-      closeModal("categoryRoomModal");
-      if (cat) document.getElementById("postCategory").value = cat;
-      openCreatePostModal();
-    }
-
-    function openProfileModal() {
-      closeLeftMenu();
-      if (!state.user) return;
-      document.getElementById("profNameInput").value = state.user.name;
-      document.getElementById("profHandleInput").value = state.user.handle;
-      document.getElementById("profCityInput").value = state.user.city || "";
-      document.getElementById("profBioInput").value = state.user.bio || "";
-      syncUserUI();
-      document.getElementById("profileModal").classList.add("open");
-    }
-
-    function handleProfileAvatarUpload(e) {
-      const file = e.target.files[0];
-      if (!file || !state.user) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        state.user.avatar = ev.target.result;
-        persist();
-        syncUserUI();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function saveProfileChanges(e) {
-      e.preventDefault();
-      if (!state.user) return;
-      state.user.name = document.getElementById("profNameInput").value.trim();
-      state.user.handle = document.getElementById("profHandleInput").value.trim();
-      state.user.city = document.getElementById("profCityInput").value.trim();
-      state.user.bio = document.getElementById("profBioInput").value.trim();
-      persist();
-      syncUserUI();
-
-      if (isRealAccount() && state.user.uid) {
-        try {
-          await setDoc(doc(db, "users", state.user.uid), {
-            name: state.user.name,
-            handle: state.user.handle,
-            city: state.user.city,
-            bio: state.user.bio
-          }, { merge: true });
-        } catch (_) {}
-      }
-
-      closeModal("profileModal");
-      showToast("Profile updated");
-    }
-
-    function openSettingsModal() {
-      closeLeftMenu();
-      document.getElementById("accountStatusLabel").textContent = state.user?.status || "Active";
-      document.getElementById("settingsModal").classList.add("open");
-    }
-
-    function setLanguage(lang) {
-      state.lang = lang;
-      persist();
-      updateLangButtons();
-      applyTranslations();
-      renderAll();
-    }
-
-    function updateLangButtons() {
-      document.getElementById("langEnBtn").classList.toggle("active", state.lang === "en");
-      document.getElementById("langSwBtn").classList.toggle("active", state.lang === "sw");
-    }
-
-    function applyTranslations() {
-      const dict = I18N[state.lang] || I18N.en;
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.dataset.i18n;
-        if (dict[key]) el.textContent = dict[key];
-      });
-    }
-
-    function setTheme(theme) {
-      state.theme = theme;
-      document.body.classList.toggle("dark-theme", theme === "dark");
-      persist();
-      updateThemeButtons();
-    }
-
-    function updateThemeButtons() {
-      document.getElementById("themeLightBtn").classList.toggle("active", state.theme === "light");
-      document.getElementById("themeDarkBtn").classList.toggle("active", state.theme === "dark");
-    }
-
-    function sendFeedback() {
-      const inp = document.getElementById("feedbackInput");
-      if (!inp.value.trim()) return;
-      inp.value = "";
-      showToast("Feedback received. Thank you!");
-    }
-
-    function exportUserData() {
-      const blob = new Blob([JSON.stringify({ user: state.user, posts: getAllPosts(), chats: state.chats }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "synapse-account-data.json";
-      a.click();
-    }
-
-    function clearLocalHistory() {
-      state.demoPosts = DEMO_POSTS;
-      persist();
-      renderAll();
-      showToast("Demo history reset");
-    }
-
-    function setAccountStatus(status) {
-      if (!state.user) return;
-      state.user.status = status;
-      persist();
-      document.getElementById("accountStatusLabel").textContent = status;
-      showToast("Account status: " + status);
-    }
-
-    function deleteAccount() {
-      closeModal("settingsModal");
-      logoutUser();
-      showToast("Signed out");
-    }
-
-    function nowTime() {
-      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function escapeAttr(str) {
-      return String(str || "").replace(/'/g, "\\'");
-    }
-
-    Object.assign(window, {
-      dismissSplashNow,
-      replayIntroSplash,
-      switchAuthMode,
-      togglePassVisibility,
-      handleAuthSubmit,
-      enterDemoAccount,
-      logoutUser,
-      toggleLeftMenu,
-      navigateView,
-      toggleSearchDrawer,
-      clearSearch,
-      setEntityFilter,
-      applyFilters,
-      unfoldAndScrollToPost,
-      openCategoryRoom,
-      openCreatePostInCategory,
-      togglePostFold,
-      togglePostLike,
-      toggleSavePost,
-      deletePost,
-      addPostComment,
-      openChatWithAuthor,
-      closeChatRoom,
-      handleUserTypingInput,
-      handleSendChat,
-      sendQuickChat,
-      openCreatePostModal,
-      closeModal,
-      setFormAuthorType,
-      setFormTargetType,
-      toggleMoneyShare,
-      selectPresetImage,
-      handlePostImageUpload,
-      handleCreatePost,
-      openProfileModal,
-      handleProfileAvatarUpload,
-      saveProfileChanges,
-      openSettingsModal,
-      setLanguage,
-      setTheme,
-      sendFeedback,
-      exportUserData,
-      clearLocalHistory,
-      setAccountStatus,
-      deleteAccount
-    });
-  </script>
-</body>
-</html>
+        show
